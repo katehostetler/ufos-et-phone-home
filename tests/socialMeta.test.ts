@@ -46,11 +46,11 @@ describe("buildSocialMeta", () => {
     const meta = buildSocialMeta({ title: "My Title", description: "My desc", pathname: "/", siteUrl: SITE });
     expect(meta.title).toBe("My Title");
     expect(meta.description).toBe("My desc");
-    expect(meta.imageWidth).toBe(1200);
-    expect(meta.imageHeight).toBe(630);
+    expect(meta.imageWidth).toBe(2400);
+    expect(meta.imageHeight).toBe(1260);
     expect(meta.siteName).toBe(SITE_NAME);
-    expect(IMAGE_WIDTH).toBe(1200);
-    expect(IMAGE_HEIGHT).toBe(630);
+    expect(IMAGE_WIDTH).toBe(2400);
+    expect(IMAGE_HEIGHT).toBe(1260);
   });
 
   it("derives image alt text from the brand name + description", () => {

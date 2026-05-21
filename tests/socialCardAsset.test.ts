@@ -20,12 +20,12 @@ describe("social card asset (public/og.png)", () => {
     expect(existsSync(OG)).toBe(true);
   });
 
-  it("is a PNG measuring exactly 1200 × 630 (the universal link-card size)", () => {
+  it("is a PNG measuring exactly 2400 × 1260 (the 1200×630 card rendered at 2× for crispness)", () => {
     const buf = readFileSync(OG);
     expect(buf.subarray(0, 8).equals(PNG_SIGNATURE)).toBe(true);
     expect(buf.subarray(12, 16).toString("ascii")).toBe("IHDR");
-    expect(buf.readUInt32BE(16)).toBe(1200); // width
-    expect(buf.readUInt32BE(20)).toBe(630); // height
+    expect(buf.readUInt32BE(16)).toBe(2400); // width
+    expect(buf.readUInt32BE(20)).toBe(1260); // height
   });
 
   it("has a checked-in HTML template + globe backdrop so the card can be regenerated", () => {
