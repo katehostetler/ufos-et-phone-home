@@ -2,12 +2,12 @@ import { describe, it, expect } from "vitest";
 import { buildSocialMeta, SITE_NAME, IMAGE_WIDTH, IMAGE_HEIGHT } from "@/lib/socialMeta";
 
 // Astro.site!.href always carries a trailing slash; cover the missing-slash case too.
-const SITE = "https://et-phone-home.pages.dev/";
+const SITE = "https://ufos.withkate.ai/";
 
 describe("buildSocialMeta", () => {
   it("defaults the image to an absolute …/og.png on the site origin", () => {
     const meta = buildSocialMeta({ title: "T", description: "D", pathname: "/", siteUrl: SITE });
-    expect(meta.image).toBe("https://et-phone-home.pages.dev/og.png");
+    expect(meta.image).toBe("https://ufos.withkate.ai/og.png");
   });
 
   it("resolves an explicit image override to an absolute URL", () => {
@@ -18,17 +18,17 @@ describe("buildSocialMeta", () => {
       siteUrl: SITE,
       image: "/og-about.png",
     });
-    expect(meta.image).toBe("https://et-phone-home.pages.dev/og-about.png");
+    expect(meta.image).toBe("https://ufos.withkate.ai/og-about.png");
   });
 
   it("builds an absolute page url from the pathname", () => {
     const meta = buildSocialMeta({ title: "T", description: "D", pathname: "/about", siteUrl: SITE });
-    expect(meta.url).toBe("https://et-phone-home.pages.dev/about");
+    expect(meta.url).toBe("https://ufos.withkate.ai/about");
   });
 
   it("handles the root path", () => {
     const meta = buildSocialMeta({ title: "T", description: "D", pathname: "/", siteUrl: SITE });
-    expect(meta.url).toBe("https://et-phone-home.pages.dev/");
+    expect(meta.url).toBe("https://ufos.withkate.ai/");
   });
 
   it("is trailing-slash safe when siteUrl has no trailing slash", () => {
@@ -36,10 +36,10 @@ describe("buildSocialMeta", () => {
       title: "T",
       description: "D",
       pathname: "/about",
-      siteUrl: "https://et-phone-home.pages.dev",
+      siteUrl: "https://ufos.withkate.ai",
     });
-    expect(meta.url).toBe("https://et-phone-home.pages.dev/about");
-    expect(meta.image).toBe("https://et-phone-home.pages.dev/og.png");
+    expect(meta.url).toBe("https://ufos.withkate.ai/about");
+    expect(meta.image).toBe("https://ufos.withkate.ai/og.png");
   });
 
   it("passes title/description through and exposes the card constants", () => {

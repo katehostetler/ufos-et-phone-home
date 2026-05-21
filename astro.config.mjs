@@ -1,14 +1,16 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  // The deployed origin. Astro.site resolves to this so the social meta tags
-  // can emit ABSOLUTE og:image / og:url values — crawlers can't resolve
-  // relative paths. Update this if the production domain changes.
-  site: 'https://et-phone-home.pages.dev',
-  integrations: [react()],
+  // The canonical production origin. Astro.site resolves to this so the social
+  // meta tags emit ABSOLUTE og:image / og:url values (crawlers can't resolve
+  // relative paths) and @astrojs/sitemap builds absolute sitemap URLs. The old
+  // et-phone-home.pages.dev host 301-redirects here (functions/_middleware.js).
+  site: 'https://ufos.withkate.ai',
+  integrations: [react(), sitemap()],
   // Prefetch internal links on hover (user intent → near-instant navigation
   // between the globe and the gallery pages). Hover, not viewport, so we don't
   // eagerly fetch everything — only what the cursor lands on.
