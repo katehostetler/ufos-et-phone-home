@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
 // Guard that the shipped social card is in place and the right size, so the
@@ -20,12 +20,16 @@ describe("social card asset (public/og.png)", () => {
     expect(existsSync(OG)).toBe(true);
   });
 
-  it("is a PNG measuring exactly 2400 × 1260 (the 1200×630 card rendered at 2× for crispness)", () => {
+  it("is a PNG measuring exactly 1200 × 630 (the standard OG/Twitter card size)", () => {
     const buf = readFileSync(OG);
     expect(buf.subarray(0, 8).equals(PNG_SIGNATURE)).toBe(true);
     expect(buf.subarray(12, 16).toString("ascii")).toBe("IHDR");
-    expect(buf.readUInt32BE(16)).toBe(2400); // width
-    expect(buf.readUInt32BE(20)).toBe(1260); // height
+    expect(buf.readUInt32BE(16)).toBe(1200); // width
+    expect(buf.readUInt32BE(20)).toBe(630); // height
+  });
+
+  it("is under WhatsApp's ~600 KB link-preview size limit", () => {
+    expect(statSync(OG).size).toBeLessThan(600 * 1024);
   });
 
   it("has a checked-in HTML template + globe backdrop so the card can be regenerated", () => {
