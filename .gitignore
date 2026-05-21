@@ -29,6 +29,8 @@ docs/
 *.png
 !public/**/*.png
 !src/**/*.png
+# the social-card backdrop is a committed asset (see scripts/social-card.html)
+!scripts/social-card-globe.png
 
 # logs
 *.log

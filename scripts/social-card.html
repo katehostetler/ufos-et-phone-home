@@ -1,0 +1,176 @@
+<!doctype html>
+<!--
+  Social link-preview card — 1200×630, captured to public/og.png.
+
+  Self-contained: references ./social-card-globe.png (a real screenshot of the
+  live globe, full HUD) as the backdrop, darkened toward the bottom so the
+  overlaid title/hook read cleanly. Fonts + palette mirror the site's HUD
+  (Orbitron 900 / JetBrains Mono; HUD green #6affc8 + violet #d4b3ff on #04060b).
+
+  Regenerate: see README "Regenerating the social card".
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=JetBrains+Mono:wght@300;400;600&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #04060b;
+        --hud: #6affc8;
+        --hof: #d4b3ff;
+        --line: rgba(106, 255, 200, 0.3);
+        --muted: #cdd3dc;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1200px; height: 630px; }
+      .card {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: var(--bg);
+        font-family: "JetBrains Mono", monospace;
+      }
+      /* Real globe screenshot, full-bleed. */
+      .backdrop {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 42%;
+      }
+      /* Let the globe read: only a faint overall veil, and the dark fade kept
+         low so the text sits in it without smothering the Earth above. */
+      .veil {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            180deg,
+            rgba(4, 6, 11, 0) 0%,
+            rgba(4, 6, 11, 0) 46%,
+            rgba(4, 6, 11, 0.45) 70%,
+            rgba(4, 6, 11, 0.92) 100%
+          ),
+          rgba(4, 6, 11, 0.08);
+      }
+      /* HUD corner brackets, matching the on-site chrome. */
+      .corner {
+        position: absolute;
+        width: 54px;
+        height: 54px;
+        border: 2px solid var(--line);
+      }
+      .corner.tl { top: 26px; left: 26px; border-right: none; border-bottom: none; }
+      .corner.tr { top: 26px; right: 26px; border-left: none; border-bottom: none; }
+      .corner.bl { bottom: 26px; left: 26px; border-right: none; border-top: none; }
+      .corner.br { bottom: 26px; right: 26px; border-left: none; border-top: none; }
+
+      .content {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        text-align: center;
+        padding: 0 80px 70px;
+      }
+      .title {
+        font-family: "Orbitron", sans-serif;
+        font-weight: 900;
+        font-size: 66px;
+        line-height: 1.08;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+        max-width: 1040px;
+      }
+      /* Glows mirror the on-site HUD title (.logo / .logo-sub in Hud.astro),
+         scaled up for the larger card type. */
+      .title .decl {
+        color: #b8ffe0;
+        text-shadow:
+          0 0 16px rgba(106, 255, 200, 0.95),
+          0 0 38px rgba(106, 255, 200, 0.6),
+          0 0 76px rgba(106, 255, 200, 0.32),
+          0 4px 26px rgba(4, 6, 11, 0.9);
+      }
+      /* Colon hugs "Declassified" and shares its green glow. */
+      .title .slash {
+        color: #b8ffe0;
+        font-weight: 900;
+        text-shadow:
+          0 0 16px rgba(106, 255, 200, 0.95),
+          0 0 38px rgba(106, 255, 200, 0.6),
+          0 4px 26px rgba(4, 6, 11, 0.9);
+      }
+      /* ET PHONE HOME — its own line, a touch smaller, violet glow. */
+      .title .et {
+        display: inline-block;
+        margin-top: 4px;
+        font-size: 50px;
+        white-space: nowrap;
+        color: #e0c8ff;
+        text-shadow:
+          0 0 16px rgba(199, 148, 255, 0.95),
+          0 0 38px rgba(168, 99, 255, 0.6),
+          0 0 76px rgba(140, 80, 255, 0.4),
+          0 4px 26px rgba(4, 6, 11, 0.9);
+      }
+      .hook {
+        margin-top: 26px;
+        font-size: 23px;
+        font-weight: 400;
+        line-height: 1.5;
+        letter-spacing: 0.01em;
+        color: var(--muted);
+        max-width: 860px;
+        text-shadow: 0 2px 16px rgba(4, 6, 11, 0.95);
+      }
+      .hook .src { color: var(--hud); }
+      .footer {
+        margin-top: 30px;
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        color: rgba(106, 255, 200, 0.85);
+        text-transform: uppercase;
+      }
+      .footer .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--hud);
+        box-shadow: 0 0 10px var(--hud);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <img class="backdrop" src="./social-card-globe.png" alt="" />
+      <div class="veil"></div>
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+      <div class="content">
+        <h1 class="title">
+          <span class="decl">UFOs Declassified</span><span class="slash">:</span><br /><span class="et">ET Phone Home</span>
+        </h1>
+        <p class="hook">
+          161 declassified UFO files — direct from <span class="src">war.gov</span> — plotted on a 3D interactive globe.
+        </p>
+        <div class="footer"><span class="dot"></span>et-phone-home.pages.dev</div>
+      </div>
+    </div>
+  </body>
+</html>
