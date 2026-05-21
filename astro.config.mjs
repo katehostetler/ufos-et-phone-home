@@ -4,6 +4,10 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
+  // The deployed origin. Astro.site resolves to this so the social meta tags
+  // can emit ABSOLUTE og:image / og:url values — crawlers can't resolve
+  // relative paths. Update this if the production domain changes.
+  site: 'https://et-phone-home.pages.dev',
   integrations: [react()],
   // Prefetch internal links on hover (user intent → near-instant navigation
   // between the globe and the gallery pages). Hover, not viewport, so we don't

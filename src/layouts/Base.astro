@@ -1,15 +1,28 @@
 ---
 import "@/styles/global.css";
+import { buildSocialMeta } from "@/lib/socialMeta";
 
 interface Props {
   title?: string;
   description?: string;
+  /** Per-page social-card override; defaults to the site-wide /og.png. */
+  image?: string;
 }
 
 const {
   title = "UFOs / ET Phone Home — Declassified",
   description = "Interactive archive of declassified UFO/UAP records released by the U.S. government.",
+  image,
 } = Astro.props;
+
+// Absolute URLs for the link-preview card (Open Graph + Twitter).
+const meta = buildSocialMeta({
+  title,
+  description,
+  pathname: Astro.url.pathname,
+  siteUrl: Astro.site!.href,
+  image,
+});
 ---
 
 <!DOCTYPE html>
@@ -19,6 +32,23 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title}</title>
+
+    <!-- Social link preview (Open Graph + Twitter Card). All URLs absolute. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={meta.siteName} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:url" content={meta.url} />
+    <meta property="og:image" content={meta.image} />
+    <meta property="og:image:width" content={String(meta.imageWidth)} />
+    <meta property="og:image:height" content={String(meta.imageHeight)} />
+    <meta property="og:image:alt" content={meta.imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={meta.title} />
+    <meta name="twitter:description" content={meta.description} />
+    <meta name="twitter:image" content={meta.image} />
+    <meta name="twitter:image:alt" content={meta.imageAlt} />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
