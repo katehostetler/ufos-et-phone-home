@@ -1,0 +1,5 @@
+# Allow all crawlers; point them at the build-generated sitemap.
+User-agent: *
+Allow: /
+
+Sitemap: https://ufos.withkate.ai/sitemap-index.xml

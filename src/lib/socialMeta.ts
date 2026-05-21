@@ -23,7 +23,7 @@ export interface SocialMetaInput {
   description: string;
   /** Astro.url.pathname, e.g. "/" or "/about". */
   pathname: string;
-  /** Astro.site!.href, e.g. "https://et-phone-home.pages.dev/". */
+  /** Astro.site!.href, e.g. "https://ufos.withkate.ai/". */
   siteUrl: string;
   /** Per-page card override; defaults to the site-wide /og.png. */
   image?: string;
