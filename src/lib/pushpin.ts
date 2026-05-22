@@ -32,6 +32,9 @@ export interface PushpinOpts {
    *  own colour, so newly-dropped locations read as "new" while the bead keeps
    *  its media-type colour. */
   newAccent?: boolean;
+  /** Faded back — used by the globe's release filter to recede the pins of the
+   *  release the viewer isn't currently focused on (dim, don't hide). */
+  dim?: boolean;
 }
 
 /** HUD green — the "new"/highlight accent (matches PIN_HIGHLIGHT in GlobeApp). */
@@ -76,6 +79,7 @@ export function makePushpin(opts: PushpinOpts): THREE.Group {
   const len = pushpinAltitude(opts) * GLOBE_RADIUS;
   const beadR = (opts.regional ? PUSHPIN.beadRadiusRegional : PUSHPIN.beadRadius) * k;
   const needleR = PUSHPIN.needleRadius * (opts.touch ? 1.3 : 1);
+  const dim = !!opts.dim; // release filter: recede the off-release pins
 
   if (len > 0.01) {
     const needle = new THREE.Mesh(
@@ -84,6 +88,8 @@ export function makePushpin(opts: PushpinOpts): THREE.Group {
         color: PUSHPIN.needleColor,
         shininess: 100,
         specular: new THREE.Color(0xffffff),
+        transparent: dim,
+        opacity: dim ? 0.12 : 1,
       }),
     );
     needle.position.y = len / 2; // CylinderGeometry is centred on its origin; span 0..len
@@ -98,7 +104,9 @@ export function makePushpin(opts: PushpinOpts): THREE.Group {
       color: color.clone(),
       shininess: 70,
       specular: new THREE.Color(0xffffff),
-      emissive: defaultEmissive.clone(),
+      emissive: dim ? new THREE.Color(0x000000) : defaultEmissive.clone(),
+      transparent: dim,
+      opacity: dim ? 0.16 : 1,
     }),
   );
   bead.scale.set(1, PUSHPIN.beadFlatten, 1); // flatten into a low button
@@ -115,7 +123,7 @@ export function makePushpin(opts: PushpinOpts): THREE.Group {
     new THREE.MeshBasicMaterial({
       color: haloColor,
       transparent: true,
-      opacity: opts.newAccent ? 0.95 : 0.8,
+      opacity: dim ? 0.06 : opts.newAccent ? 0.95 : 0.8,
       depthWrite: false,
     }),
   );

@@ -750,6 +750,45 @@ body::after {
   border: 1px solid rgba(106,255,200,.28);
   white-space: nowrap;
 }
+/* Release filter — sits just under the TRACKING ticker (top-right). Picking a
+   release dims the other drop's pins so a returning visitor can focus the new
+   stuff. Hidden until there's more than one release. */
+.release-filter {
+  position: fixed;
+  right: 28px;
+  top: 150px;
+  display: flex;
+  gap: 6px;
+  z-index: 6;
+}
+.rel-btn {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .12em;
+  padding: 5px 9px;
+  border-radius: 2px;
+  cursor: pointer;
+  color: rgba(106,255,200,.72);
+  background: rgba(8,12,20,.6);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(106,255,200,.28);
+  transition: color .15s, background .15s, border-color .15s;
+}
+.rel-btn:hover { border-color: var(--color-hud); color: var(--color-hud); }
+.rel-btn.active {
+  color: var(--color-bg);
+  background: var(--color-hud);
+  border-color: var(--color-hud);
+  font-weight: 700;
+}
+@media (max-width: 1024px) {
+  .release-filter { right: 16px; top: 128px; }
+  .rel-btn { font-size: 8px; padding: 4px 7px; }
+}
+@media (max-width: 767px) {
+  /* the ticker is hidden on mobile; the gallery pages carry the release filter there */
+  .release-filter { display: none; }
+}
 .pin-rail-empty {
   padding: 24px 14px;
   font-size: 10px;

@@ -13,7 +13,6 @@ const stamp = releaseStampLabel(records as { release: number }[]);
     <span class="logo">UFOS</span>
     <span class="logo-sub">/ ET PHONE HOME</span>
   </a>
-  <span class="clock" id="clock">UTC --:--:--</span>
   <div class="hud-right">
     <span class="data-stamp" title="When the war.gov data was last pulled">DATA · {formatPulledAt(meta.dataPulledAt)}</span>
     <span class="stamp">DECLASSIFIED · {stamp}</span>
@@ -64,14 +63,6 @@ const stamp = releaseStampLabel(records as { release: number }[]);
       0 0 8px rgba(199,148,255,.9),
       0 0 18px rgba(168,99,255,.6),
       0 0 34px rgba(140,80,255,.35);
-  }
-  .clock {
-    font-size: 10px;
-    letter-spacing: .15em;
-    opacity: .65;
-    margin-left: 8px;
-    font-variant-numeric: tabular-nums;
-    color: #cdd3dc;
   }
   .hud-right {
     display: flex;
@@ -136,7 +127,6 @@ const stamp = releaseStampLabel(records as { release: number }[]);
       gap: 12px;
       padding: 0 38px 0 20px;
     }
-    .clock { margin-left: 0; }
     .data-stamp { display: none; }
     .primary-nav { gap: 10px; }
     .nav-label { display: none; }
@@ -153,7 +143,6 @@ const stamp = releaseStampLabel(records as { release: number }[]);
     .brand { gap: 5px; flex-shrink: 1; min-width: 0; }
     .logo,
     .logo-sub { font-size: 12.5px; letter-spacing: .14em; }
-    .clock { display: none; }
     .nav-label { display: none; }
     .hud-right { gap: 8px; }
     .stamp {
@@ -186,12 +175,3 @@ const stamp = releaseStampLabel(records as { release: number }[]);
   }
 </style>
 
-<script>
-  function tick() {
-    const el = document.getElementById('clock');
-    if (!el) return;
-    el.textContent = `UTC ${new Date().toISOString().slice(11, 19)}`;
-  }
-  tick();
-  setInterval(tick, 1000);
-</script>
