@@ -2,8 +2,6 @@
 import Base from "@/layouts/Base.astro";
 import Hud from "@/components/Hud.astro";
 import GalleryModalRoot from "@/components/GalleryModalRoot";
-import records from "@/data/records.json";
-import type { Record } from "@/types/record";
 
 interface Props {
   title: string;
@@ -12,7 +10,6 @@ interface Props {
   hideBack?: boolean;
 }
 const { title, subtitle, hideBack = false } = Astro.props;
-const allRecords = records as Record[];
 ---
 
 <Base title={`${title} — UFOs / ET Phone Home`}>
@@ -34,7 +31,7 @@ const allRecords = records as Record[];
     </div>
   </main>
 
-  <GalleryModalRoot client:load records={allRecords} />
+  <GalleryModalRoot client:load />
 </Base>
 
 <script>
