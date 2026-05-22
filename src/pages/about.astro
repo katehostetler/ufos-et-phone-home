@@ -33,9 +33,17 @@ const releaseBreakdown = releases.map((n) => `${byRelease[n]} in release ${pad2(
       <li><strong>{counts.mapped}</strong> with location data plotted on the globe</li>
     </ul>
 
+    <p class="dedup-note">
+      <strong>On the count.</strong> war.gov's first tranche (8 May 2026) originally listed <strong>161</strong> entries —
+      but three were duplicate rows (one repeat of DOW-UAP-D23, two of DOW-UAP-D32). The Department consolidated them,
+      so this archive mirrors the corrected <strong>{byRelease[1]}</strong> first-release records, plus
+      <strong>{byRelease[2]}</strong> from the 22 May second tranche — <strong>{counts.total}</strong> in all.
+      We mirror what war.gov publishes, edits and all.
+    </p>
+
     <h2>Methodology</h2>
     <ul>
-      <li>The CSV manifest is fetched from <code>war.gov</code> at build time and cached.</li>
+      <li>The CSV manifest is sourced from <code>war.gov</code> and committed to the repo; the site is built from that snapshot.</li>
       <li>Incident-Location strings are geocoded with a static lookup table (committed to the repo) — see <code>data/location-lookup.json</code>.</li>
       <li>Regional locations (e.g. "Middle East", "Indo-PACOM") are flagged and rendered as larger pins to avoid implying false precision.</li>
       <li>Videos are embedded from DVIDS using their public iframe API.</li>
@@ -77,6 +85,16 @@ const releaseBreakdown = releases.map((n) => `${byRelease[n]} in release ${pad2(
   }
   .prose li { margin: 6px 0; }
   .prose strong { color: #fff; font-weight: 600; }
+  .dedup-note {
+    margin: 4px 0 0;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: rgba(232,237,243,.78);
+    background: rgba(106,255,200,.045);
+    border-left: 2px solid rgba(106,255,200,.35);
+    border-radius: 2px;
+  }
   .prose code {
     background: rgba(255,255,255,.05);
     border: 1px solid rgba(255,255,255,.08);

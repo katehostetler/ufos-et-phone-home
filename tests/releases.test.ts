@@ -5,6 +5,8 @@ import {
   latestRelease,
   releaseCounts,
   releaseStampLabel,
+  isLatestRelease,
+  formatPulledAt,
 } from "@/lib/releases";
 import { releaseFilterChips } from "@/lib/galleryFilter";
 
@@ -27,6 +29,17 @@ describe("release helpers", () => {
 
   it("releaseCounts tallies per release", () => {
     expect(releaseCounts(recs([1, 1, 1, 2, 2]))).toEqual({ 1: 3, 2: 2 });
+  });
+
+  it("isLatestRelease is true only for the max ordinal (auto-tracks new drops)", () => {
+    expect(isLatestRelease(recs([1, 2, 3]), 3)).toBe(true);
+    expect(isLatestRelease(recs([1, 2, 3]), 2)).toBe(false);
+    expect(isLatestRelease(recs([1]), 1)).toBe(true);
+  });
+
+  it("formatPulledAt renders an ISO timestamp as 'DD MON YYYY · HH:MM UTC'", () => {
+    expect(formatPulledAt("2026-05-22T15:16:00Z")).toBe("22 MAY 2026 · 15:16 UTC");
+    expect(formatPulledAt("2026-05-08T09:05:00Z")).toBe("08 MAY 2026 · 09:05 UTC");
   });
 
   describe("releaseStampLabel", () => {

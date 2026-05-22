@@ -1,7 +1,8 @@
 ---
 // (no props — record count lives in the Ticker on the right side of the globe)
 import records from "@/data/records.json";
-import { releaseStampLabel } from "@/lib/releases";
+import { releaseStampLabel, formatPulledAt } from "@/lib/releases";
+import meta from "@/data/meta.json";
 // "RELEASE_01" while a single drop is loaded; "RELEASES 01–02" once the second
 // drop is built in — derived from the data so it never goes stale.
 const stamp = releaseStampLabel(records as { release: number }[]);
@@ -14,6 +15,7 @@ const stamp = releaseStampLabel(records as { release: number }[]);
   </a>
   <span class="clock" id="clock">UTC --:--:--</span>
   <div class="hud-right">
+    <span class="data-stamp" title="When the war.gov data was last pulled">DATA · {formatPulledAt(meta.dataPulledAt)}</span>
     <span class="stamp">DECLASSIFIED · {stamp}</span>
   </div>
 </header>
@@ -119,6 +121,14 @@ const stamp = releaseStampLabel(records as { release: number }[]);
     text-transform: uppercase;
     font-weight: 700;
   }
+  /* "DATA · <date> · <time> UTC" — when the war.gov data was last pulled */
+  .data-stamp {
+    font-size: 9px;
+    letter-spacing: .12em;
+    color: rgba(205,211,220,.6);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
 
   /* Tablet */
   @media (max-width: 1024px) {
@@ -127,6 +137,7 @@ const stamp = releaseStampLabel(records as { release: number }[]);
       padding: 0 38px 0 20px;
     }
     .clock { margin-left: 0; }
+    .data-stamp { display: none; }
     .primary-nav { gap: 10px; }
     .nav-label { display: none; }
     .stamp { font-size: 8px; padding: 3px 7px; letter-spacing: .15em; }

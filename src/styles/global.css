@@ -735,6 +735,21 @@ body::after {
   text-transform: uppercase;
   color: rgba(255,255,255,.42);
 }
+/* Release tag — small chip marking which war.gov drop a record is from
+   (REL 01 / REL 02 / …), shown beside the media-type badge on rail cards. */
+.rel-chip {
+  display: inline-block;
+  font-size: .9em;
+  font-weight: 700;
+  letter-spacing: .1em;
+  padding: 0 4px;
+  margin-right: 5px;
+  border-radius: 2px;
+  color: var(--color-hud);
+  background: rgba(106,255,200,.1);
+  border: 1px solid rgba(106,255,200,.28);
+  white-space: nowrap;
+}
 .pin-rail-empty {
   padding: 24px 14px;
   font-size: 10px;

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Record, MediaType } from "@/types/record";
+import { pad2 } from "@/lib/releases";
 
 interface Props {
   /** which media type's pins to list, or null when the rail is closed */
@@ -138,6 +139,7 @@ export default function PinRail({ type, allRecords, onClose, onActiveChange, onS
               <span className="pin-rail-meta">
                 <span className="pin-rail-card-title">{rec.title}</span>
                 <span className="pin-rail-card-sub">
+                  <span className="rel-chip">REL {pad2(rec.release)}</span>
                   {rec.location?.name}
                   {rec.year ? ` · ${rec.year}` : ""}
                 </span>
