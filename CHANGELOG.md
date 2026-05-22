@@ -191,3 +191,8 @@ All notable changes to the ufos-et-phone-home project will be documented in this
 ### Changed (moved to a custom domain — ufos.withkate.ai)
 - The site now lives at **ufos.withkate.ai** instead of the shared `et-phone-home.pages.dev` subdomain. Shared `*.pages.dev` domains get suppressed link-preview cards on X (and read as less legit), so the canonical `site` origin, every `og:`/`twitter:` URL, and the social card's footer now point at the custom domain. A Cloudflare Pages middleware (`functions/_middleware.js`) **301-redirects** the old `et-phone-home.pages.dev` host to it — preview deploys at `*.et-phone-home.pages.dev` pass through untouched so PR previews still work. Guarded by `tests/redirect.test.ts`.
 - Added a real `public/robots.txt` (allow-all + a sitemap pointer) and a build-generated sitemap via **`@astrojs/sitemap`** — previously `/robots.txt` fell through to the HTML 404 page, and there was no sitemap. Guarded by `tests/robots.test.ts`.
+
+## 2026-05-22
+
+### Changed (PDF proxy allow list now accepts the apex war.gov host)
+- The `/api/pdf` same-origin PDF proxy and its client-side eligibility check (`proxiedPdfUrl`) previously only accepted `https://www.war.gov/medialink/...pdf`. Both now also allow the apex host `https://war.gov/medialink/...pdf` (the allow list is a shared `WAR_GOV_HOSTS` set kept in sync across `functions/api/pdf.js` and `src/lib/pdfProxy.ts`). The `/medialink/` path + `.pdf` + HTTPS-only SSRF guard is unchanged, so look-alike hosts like `war.gov.evil.com` / `notwar.gov` are still rejected. Added `tests/pdfProxy.test.ts` cases for the apex host and the look-alikes.
