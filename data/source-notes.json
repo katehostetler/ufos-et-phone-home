@@ -1,0 +1,4 @@
+{
+  "_comment": "Curated editor's notes flagging known inconsistencies in war.gov's OWN source CSV for specific records (e.g. a title that names a different region than the incident-location field + the map pin). Keyed by record id (the slug in src/data/records.json). The build (scripts/build-records.mjs) attaches the matching note to each record as `sourceNote`; the modal renders it. Keep notes factual and neutral. Keys starting with `_` are ignored.",
+  "dow-uap-pr45": "war.gov files this report under the title “Middle East,” but its own incident-location field — and the source video's title — list the Southern United States, where this pin sits."
+}

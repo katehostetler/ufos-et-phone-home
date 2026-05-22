@@ -25,5 +25,9 @@ export interface Record {
   videoTitle: string | null;
   videoMp4Url: string | null;
   redaction: string | null;
+  /** Editor's note flagging a known inconsistency in war.gov's own source data
+   *  for this record (e.g. a title region that contradicts the incident
+   *  location). Curated in data/source-notes.json; null for most records. */
+  sourceNote: string | null;
   sourcePage: string;
 }

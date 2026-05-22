@@ -191,3 +191,8 @@ All notable changes to the ufos-et-phone-home project will be documented in this
 ### Changed (moved to a custom domain — ufos.withkate.ai)
 - The site now lives at **ufos.withkate.ai** instead of the shared `et-phone-home.pages.dev` subdomain. Shared `*.pages.dev` domains get suppressed link-preview cards on X (and read as less legit), so the canonical `site` origin, every `og:`/`twitter:` URL, and the social card's footer now point at the custom domain. A Cloudflare Pages middleware (`functions/_middleware.js`) **301-redirects** the old `et-phone-home.pages.dev` host to it — preview deploys at `*.et-phone-home.pages.dev` pass through untouched so PR previews still work. Guarded by `tests/redirect.test.ts`.
 - Added a real `public/robots.txt` (allow-all + a sitemap pointer) and a build-generated sitemap via **`@astrojs/sitemap`** — previously `/robots.txt` fell through to the HTML 404 page, and there was no sitemap. Guarded by `tests/robots.test.ts`.
+
+## 2026-05-22
+
+### Added (editor's notes when war.gov contradicts itself)
+- Records where war.gov's own file disagrees with itself now show a quiet **editor's note** in the modal. First case: a report war.gov titles "Middle East" while its own incident-location field — and the source video's title — say the Southern U.S. (which is where the pin sits). The note explains the mismatch instead of letting the title look like a bug. Notes are curated in `data/source-notes.json` (keyed by record id), attached at build time as each record's `sourceNote`, and rendered set apart from the verbatim archive text. Guarded by `tests/sourceNotes.test.ts` and `tests/RecordModal.test.tsx`.
