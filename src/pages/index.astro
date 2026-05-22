@@ -2,7 +2,7 @@
 import Base from "@/layouts/Base.astro";
 import Hud from "@/components/Hud.astro";
 import Ticker from "@/components/Ticker.astro";
-import GlobeApp from "@/components/GlobeApp";
+import GlobeAppLoader from "@/components/GlobeAppLoader";
 import HallOfFameOverlay from "@/components/HallOfFameOverlay";
 // (Legend removed — pin colors are self-evident; counts now live in the dock chips' tooltips)
 import records from "@/data/records.json";
@@ -27,7 +27,7 @@ const featured = resolveFeatured(featuredRaw as any, all);
   <main class="globe-page">
     <Ticker total={all.length} />
 
-    <GlobeApp client:only="react" records={all} />
+    <GlobeAppLoader client:only="react" />
 
     <HallOfFameOverlay client:only="react" featured={featured} />
 
