@@ -1,6 +1,7 @@
 ---
 import PageLayout from "@/layouts/PageLayout.astro";
 import records from "@/data/records.json";
+import { releaseCounts, releaseNumbers, pad2 } from "@/lib/releases";
 const counts = {
   total: records.length,
   vid: records.filter((r: any) => r.mediaType === "vid").length,
@@ -8,6 +9,9 @@ const counts = {
   pdf: records.filter((r: any) => r.mediaType === "pdf").length,
   mapped: records.filter((r: any) => r.hasLocation).length,
 };
+const byRelease = releaseCounts(records as { release: number }[]);
+const releases = releaseNumbers(records as { release: number }[]);
+const releaseBreakdown = releases.map((n) => `${byRelease[n]} in release ${pad2(n)}`).join(" · ");
 ---
 
 <PageLayout title="ABOUT" subtitle="What this archive is and where it comes from" hideBack>
@@ -24,7 +28,7 @@ const counts = {
 
     <h2>Stats</h2>
     <ul>
-      <li><strong>{counts.total}</strong> total records (release_01)</li>
+      <li><strong>{counts.total}</strong> total records · {releaseBreakdown}</li>
       <li><strong>{counts.vid}</strong> videos · <strong>{counts.img}</strong> photos · <strong>{counts.pdf}</strong> documents</li>
       <li><strong>{counts.mapped}</strong> with location data plotted on the globe</li>
     </ul>

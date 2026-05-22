@@ -11,7 +11,14 @@
 //
 // Chips whose count is 0 on this page are dropped in "inline" mode (e.g.
 // /no-location has no videos); "nav" mode always shows the full set.
-import { galleryFilterChips, type FilterMode, type TypeCounts, type FilterKey } from "@/lib/galleryFilter";
+import {
+  galleryFilterChips,
+  releaseFilterChips,
+  type FilterMode,
+  type TypeCounts,
+  type FilterKey,
+} from "@/lib/galleryFilter";
+import { releaseCounts } from "@/lib/releases";
 import allRecords from "@/data/records.json";
 import type { Record } from "@/types/record";
 
@@ -21,8 +28,11 @@ interface Props {
   counts?: TypeCounts;
   /** mode="nav": which type page we're on (omit on /gallery → "all"). */
   activeType?: FilterKey;
+  /** This page's record set — used for the release-filter chip counts. Defaults
+   *  to the whole archive (e.g. /gallery). */
+  records?: Record[];
 }
-const { mode, counts, activeType = "all" } = Astro.props;
+const { mode, counts, activeType = "all", records } = Astro.props;
 
 const recs = allRecords as Record[];
 const effectiveCounts: TypeCounts =
@@ -35,6 +45,9 @@ const effectiveCounts: TypeCounts =
     : counts;
 
 const chips = galleryFilterChips(mode, effectiveCounts, activeType);
+// Release chips reflect THIS page's records (videos-per-release on /videos, etc.);
+// empty until there's a second drop, so nothing renders on a single-release archive.
+const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
 ---
 
 <nav class="gallery-filter" data-mode={mode} aria-label="Filter records by file type">
@@ -60,40 +73,83 @@ const chips = galleryFilterChips(mode, effectiveCounts, activeType);
       </button>
     ),
   )}
+
+  {releaseChips.length > 0 && (
+    <>
+      <span class="gf-divider" aria-hidden="true"></span>
+      {releaseChips.map((chip) => (
+        <button
+          type="button"
+          class:list={["gf-chip", "gf-rel", { active: chip.active, "gf-new": chip.isLatest }]}
+          data-release-filter={String(chip.key)}
+          aria-pressed={chip.active ? "true" : "false"}
+        >
+          {chip.label} · {chip.count}
+          {chip.isLatest && <span class="gf-new-tag">NEW</span>}
+        </button>
+      ))}
+    </>
+  )}
 </nav>
 
 <script>
-  // Inline type filter for gallery grids. Clicking a chip hides every
-  // <article class="card vid|img|pdf"> that doesn't match (via the `hidden`
-  // attribute → display:none) — "ALL" shows everything. The choice is mirrored in
-  // the URL hash (#video / #photo / #document) so it survives a refresh / back
-  // nav and is shareable. No-ops on pages without an inline filter (the selector
-  // below matches nothing there).
+  // Gallery grid filtering on two independent axes that COMBINE (AND):
+  //   • type    — inline buttons (ALL/VIDEO/PHOTO/DOCUMENT), matched against the
+  //               <article class="card vid|img|pdf"> class. (On the per-type nav
+  //               pages the type chips are <a> links, not buttons — no JS here.)
+  //   • release — buttons (ALL RELEASES/RELEASE 01/02/…), matched against the
+  //               card's data-release. Only rendered when >1 release exists.
+  // A card is shown only when it matches BOTH active keys. The type choice is
+  // mirrored in the URL hash (#video / #photo / #document) so it's shareable /
+  // survives back-nav. No-ops on pages that render neither set of buttons.
   import { HASH_FOR_TYPE, TYPE_FOR_HASH, type FilterKey } from "@/lib/galleryFilter";
 
-  const bar = document.querySelector<HTMLElement>(".gallery-filter[data-mode='inline']");
+  const bar = document.querySelector<HTMLElement>(".gallery-filter");
   if (bar) {
-    const chips = bar.querySelectorAll<HTMLElement>(".gf-chip");
     const cards = document.querySelectorAll<HTMLElement>("article.card");
-    const apply = (key: FilterKey, writeHash: boolean) => {
+    const typeChips = bar.querySelectorAll<HTMLElement>("button[data-filter]");
+    const releaseChips = bar.querySelectorAll<HTMLElement>("button[data-release-filter]");
+    let activeType: FilterKey = "all";
+    let activeRelease = "all";
+
+    const apply = (writeHash: boolean) => {
       cards.forEach((el) => {
-        el.hidden = !(key === "all" || el.classList.contains(key));
+        const typeOk = activeType === "all" || el.classList.contains(activeType);
+        const relOk = activeRelease === "all" || el.dataset.release === activeRelease;
+        el.hidden = !(typeOk && relOk);
       });
-      chips.forEach((chip) => {
-        const on = chip.dataset.filter === key;
+      typeChips.forEach((chip) => {
+        const on = chip.dataset.filter === activeType;
+        chip.classList.toggle("active", on);
+        chip.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      releaseChips.forEach((chip) => {
+        const on = chip.dataset.releaseFilter === activeRelease;
         chip.classList.toggle("active", on);
         chip.setAttribute("aria-pressed", on ? "true" : "false");
       });
       if (writeHash) {
-        const h = key === "all" ? "" : HASH_FOR_TYPE[key];
+        const h = activeType === "all" ? "" : HASH_FOR_TYPE[activeType];
         history.replaceState(null, "", h ? `#${h}` : location.pathname + location.search);
       }
     };
-    chips.forEach((chip) =>
-      chip.addEventListener("click", () => apply((chip.dataset.filter as FilterKey) ?? "all", true)),
+
+    typeChips.forEach((chip) =>
+      chip.addEventListener("click", () => {
+        activeType = (chip.dataset.filter as FilterKey) ?? "all";
+        apply(true);
+      }),
     );
+    releaseChips.forEach((chip) =>
+      chip.addEventListener("click", () => {
+        activeRelease = chip.dataset.releaseFilter ?? "all";
+        apply(false);
+      }),
+    );
+
     const fromHash = TYPE_FOR_HASH[location.hash.replace(/^#/, "")];
-    if (fromHash) apply(fromHash, false);
+    if (fromHash) activeType = fromHash;
+    if (typeChips.length || releaseChips.length) apply(false);
   }
 </script>
 
@@ -141,9 +197,31 @@ const chips = galleryFilterChips(mode, effectiveCounts, activeType);
   .gf-chip.active.gf-img { color: var(--color-img); border-color: rgba(90, 215, 255, 0.55); background: rgba(90, 215, 255, 0.1); }
   .gf-chip.active.gf-pdf { color: var(--color-pdf); border-color: rgba(181, 108, 255, 0.55); background: rgba(181, 108, 255, 0.1); }
 
+  /* second axis: release chips, after a thin divider */
+  .gf-divider {
+    width: 1px;
+    align-self: stretch;
+    margin: 2px 4px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .gf-rel.active { color: var(--color-hud); border-color: rgba(106, 255, 200, 0.55); background: rgba(106, 255, 200, 0.1); }
+  .gf-new-tag {
+    margin-left: 6px;
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--color-bg);
+    background: var(--color-hud);
+    box-shadow: 0 0 6px rgba(106, 255, 200, 0.5);
+  }
+
   @media (max-width: 767px) {
     .gallery-filter { gap: 6px; margin-bottom: 18px; }
     .gf-chip { font-size: 9px; padding: 4px 9px; letter-spacing: 0.08em; gap: 5px; }
     .gf-swatch { width: 5px; height: 5px; }
+    .gf-divider { margin: 2px; }
+    .gf-new-tag { font-size: 7px; margin-left: 4px; }
   }
 </style>

@@ -191,3 +191,15 @@ All notable changes to the ufos-et-phone-home project will be documented in this
 ### Changed (moved to a custom domain — ufos.withkate.ai)
 - The site now lives at **ufos.withkate.ai** instead of the shared `et-phone-home.pages.dev` subdomain. Shared `*.pages.dev` domains get suppressed link-preview cards on X (and read as less legit), so the canonical `site` origin, every `og:`/`twitter:` URL, and the social card's footer now point at the custom domain. A Cloudflare Pages middleware (`functions/_middleware.js`) **301-redirects** the old `et-phone-home.pages.dev` host to it — preview deploys at `*.et-phone-home.pages.dev` pass through untouched so PR previews still work. Guarded by `tests/redirect.test.ts`.
 - Added a real `public/robots.txt` (allow-all + a sitemap pointer) and a build-generated sitemap via **`@astrojs/sitemap`** — previously `/robots.txt` fell through to the HTML 404 page, and there was no sitemap. Guarded by `tests/robots.test.ts`.
+
+## 2026-05-22
+
+### Added (release dimension — ready for the second war.gov drop)
+- Every record now carries a 1-based **`release`** ordinal (+ raw `releaseDate`), derived in `scripts/build-records.mjs` from the war.gov CSV's "Release Date" column (1 = the 8 May 2026 drop). This is the plumbing to fold in the Department of War's **second file drop ("Release 02")** — once the CSV is refreshed, the second-release records light up everywhere with no further code changes.
+- **"NEW" badge** on record cards (`RecordCard.astro`) and in the record modal (`RecordModal.tsx`) for records from the latest release.
+- **Release filter** on the gallery pages — a second, independent chip row (ALL RELEASES / RELEASE 01 / 02 / …) that **combines (AND)** with the existing file-type filter. Hidden until more than one release is present, so the single-release archive is unchanged.
+- **Subtle "new" treatment** for globe pins at locations holding a latest-release record: the pin's halo rings **HUD green** (the bead keeps its media-type colour) and the hover tooltip gains a **NEW** tag. Wired via a `_hasNew` flag and a `newAccent` option on `makePushpin` (`src/lib/pushpin.ts`).
+- New pure-logic `src/lib/releases.ts` (release helpers) and `releaseFilterChips` in `src/lib/galleryFilter.ts`, both unit-tested (`tests/releases.test.ts`).
+
+### Changed
+- The HUD stamp, `/about` stats, and the page/social meta description are now **derived from the data** instead of hardcoded: the stamp reads `DECLASSIFIED · RELEASE_01` today and becomes `RELEASES 01–02` automatically once the second drop is built in; `/about` shows a per-release breakdown; the record count in the description is computed from `records.json`.

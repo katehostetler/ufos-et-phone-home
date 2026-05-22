@@ -11,7 +11,7 @@ const pdfs = (records as Record[])
 ---
 
 <PageLayout title="DOCUMENT ARCHIVE" subtitle={`${pdfs.length} declassified documents · linked to source on war.gov`}>
-  <GalleryFilter mode="nav" activeType="pdf" />
+  <GalleryFilter mode="nav" activeType="pdf" records={pdfs} />
   <div class="grid">
     {pdfs.map((r) => <RecordCard record={r} />)}
   </div>
