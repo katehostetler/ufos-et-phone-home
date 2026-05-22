@@ -213,3 +213,14 @@ All notable changes to the ufos-et-phone-home project will be documented in this
 ### Changed
 - The HUD stamp, `/about` stats, and the page/social meta description are now **derived from the data** instead of hardcoded: the stamp reads `DECLASSIFIED · RELEASE_01` today and becomes `RELEASES 01–02` automatically once the second drop is built in; `/about` shows a per-release breakdown; the record count in the description is computed from `records.json`.
 - The `/api/pdf` same-origin PDF proxy and its client-side eligibility check (`proxiedPdfUrl`) previously only accepted `https://www.war.gov/medialink/...pdf`. Both now also allow the apex host `https://war.gov/medialink/...pdf` (the allow list is a shared `WAR_GOV_HOSTS` set kept in sync across `functions/api/pdf.js` and `src/lib/pdfProxy.ts`). The `/medialink/` path + `.pdf` + HTTPS-only SSRF guard is unchanged, so look-alike hosts like `war.gov.evil.com` / `notwar.gov` are still rejected. Added `tests/pdfProxy.test.ts` cases for the apex host and the look-alikes.
+
+### Added (release UX — tag it, filter it, date it)
+- **`REL 01` / `REL 02` tag** on every record card (gallery grids) and on the globe's pin rail, so you always see which war.gov drop a record came from.
+- **NEW badge now auto-tracks the latest release** — it marks whatever the most recent drop is and will move to a future Release 03 on its own (no longer hardcoded to "release ≥ 2").
+- **Release filter on the globe** — `ALL / REL 01 / REL 02` buttons under the `TRACKING` ticker (top-right). Pick a release and the *other* drop's pins + pulse-rings fade back (dim, don't hide), so a returning visitor can land and focus just the new stuff.
+- **"DATA · 22 MAY 2026 · 15:16 UTC" freshness stamp** in the HUD — when the war.gov data was last pulled (committed value, doesn't churn on deploys).
+- **About page** now explains the count: war.gov's first tranche listed 161 entries but three were duplicate rows (one repeat of DOW-UAP-D23, two of DOW-UAP-D32), which the Department consolidated to 158 — plus 64 in the second tranche = 222.
+- **Hall of Fame** now leads with the wildest videos from the new drop: a Coast Guard C-144's Tic-Tac on infrared off Florida, a Syrian "instant acceleration," a four-UAP formation over water off Iran, and AFSOC footage over Kabul.
+
+### Changed (less HUD chrome)
+- Removed the always-ticking real-time **UTC clock** from the HUD — the `DATA` (last-pulled) and `DECLASSIFIED · RELEASES 01–02` stamps carry what matters.
