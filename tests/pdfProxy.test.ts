@@ -12,6 +12,16 @@ describe("proxiedPdfUrl", () => {
     expect(proxiedPdfUrl(src)).toBe(`/api/pdf?url=${encodeURIComponent(src)}`);
   });
 
+  it("also maps the apex war.gov host (no www.)", () => {
+    const src = "https://war.gov/medialink/12345/file/sighting-report.pdf";
+    expect(proxiedPdfUrl(src)).toBe(`/api/pdf?url=${encodeURIComponent(src)}`);
+  });
+
+  it("returns null for a war.gov look-alike host", () => {
+    expect(proxiedPdfUrl("https://war.gov.evil.com/medialink/1/file/a.pdf")).toBeNull();
+    expect(proxiedPdfUrl("https://notwar.gov/medialink/1/file/a.pdf")).toBeNull();
+  });
+
   it("returns null for a non-war.gov url", () => {
     expect(proxiedPdfUrl("https://example.com/medialink/1/file/a.pdf")).toBeNull();
   });

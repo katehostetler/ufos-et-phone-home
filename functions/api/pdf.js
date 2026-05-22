@@ -8,17 +8,20 @@
  * Cloudflare auto-routes this file because it lives under /functions. The static
  * Astro build in /dist is unaffected.
  *
- * SSRF guard: only `https://www.war.gov/medialink/...pdf` URLs are proxied.
+ * SSRF guard: only `https://www.war.gov/medialink/...pdf` (or the apex
+ * `https://war.gov/medialink/...pdf`) URLs are proxied.
  *
  * war.gov 403s `curl` (TLS fingerprinting) but returns 200 to a browser-ish
  * `fetch` — the Workers runtime behaves like the latter. It also supports range
  * requests (206 + Content-Range, Accept-Ranges: bytes), which pdf.js may use.
  */
 
+const WAR_GOV_HOSTS = new Set(["www.war.gov", "war.gov"]);
+
 function isWarGovPdf(u) {
   return (
     u.protocol === "https:" &&
-    u.hostname === "www.war.gov" &&
+    WAR_GOV_HOSTS.has(u.hostname) &&
     u.pathname.startsWith("/medialink/") &&
     /\.pdf(\?|#|$)/i.test(u.pathname)
   );
