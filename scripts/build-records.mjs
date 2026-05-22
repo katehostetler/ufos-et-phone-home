@@ -36,6 +36,11 @@ const SOURCE_NOTES = resolve(ROOT, 'data/source-notes.json');
 const DVIDS_THUMBS = resolve(ROOT, 'data/dvids-thumbs.json');
 const DVIDS_MP4S = resolve(ROOT, 'data/dvids-mp4s.json');
 const OUT = resolve(ROOT, 'src/data/records.json');
+// Tiny committed file the UI imports (safe to bundle): drives the latest-release
+// "NEW" cue and the HUD "data last pulled" stamp. latestRelease is recomputed
+// every build; dataPulledAt is preserved across rebuilds (set it when you pull
+// a fresh CSV — or delete src/data/meta.json to reset it to now).
+const META = resolve(ROOT, 'src/data/meta.json');
 const MIRROR_DIR = resolve(ROOT, 'public/thumbnails');
 const COOKIE_JAR = resolve(ROOT, '.wargov-cookies.txt');
 
@@ -490,6 +495,16 @@ async function main() {
       .map((n) => `0${n}→${byRelease[n]}`)
       .join(' · ')}`,
   );
+
+  // Write the tiny meta file (latestRelease recomputed; dataPulledAt preserved).
+  const latestRelease = records.reduce((m, r) => Math.max(m, r.release || 1), 1);
+  let dataPulledAt = new Date().toISOString();
+  try {
+    const prev = JSON.parse(await readFile(META, 'utf8'));
+    if (prev.dataPulledAt) dataPulledAt = prev.dataPulledAt;
+  } catch {}
+  await writeFile(META, JSON.stringify({ dataPulledAt, latestRelease }, null, 2) + '\n');
+  console.log(`✓ Wrote src/data/meta.json (latestRelease ${latestRelease}, pulled ${dataPulledAt})`);
   if (records.length !== EXPECTED_RECORD_COUNT) {
     console.warn(
       `⚠ Record count is ${records.length}, expected ${EXPECTED_RECORD_COUNT}. ` +

@@ -3,6 +3,7 @@ import Portal from "./Portal";
 import { pickSnapState, translateForState, type SheetState } from "@/lib/bottomSheet";
 import { proxiedPdfUrl } from "@/lib/pdfProxy";
 import { pad2 } from "@/lib/releases";
+import meta from "@/data/meta.json";
 import type { Record } from "@/types/record";
 
 // pdfjs-dist is ~1MB — lazy-load the viewer so it isn't in the main bundle and
@@ -442,7 +443,7 @@ export default function RecordModal({ records, onClose, closeLabel = "CLOSE" }: 
         {locLabel}
       </span>
       {!isSheet && <span className={`type-badge ${rec.mediaType}`}>{TYPE_LABEL[rec.mediaType]}</span>}
-      {!isSheet && rec.release >= 2 && <span className="new-chip">NEW</span>}
+      {!isSheet && rec.release === meta.latestRelease && <span className="new-chip">NEW</span>}
       {!isSheet && records.length > 1 && (
         <span className="counter">
           {idx + 1} / {records.length}
@@ -647,7 +648,7 @@ export default function RecordModal({ records, onClose, closeLabel = "CLOSE" }: 
                 <h2 className="sheet-title">{rec.title}</h2>
                 <div className="sheet-sub">
                   <span className={`type-badge ${rec.mediaType}`}>{TYPE_LABEL[rec.mediaType]}</span>
-                  {rec.release >= 2 && <span className="new-chip">NEW</span>}
+                  {rec.release === meta.latestRelease && <span className="new-chip">NEW</span>}
                   <span className="sheet-sub-text">
                     {rec.agency}
                     {rec.year ? ` · ${rec.year}` : ""}

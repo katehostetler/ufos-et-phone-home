@@ -22,6 +22,24 @@ export function latestRelease(records: HasRelease[]): number {
   return records.reduce((max, r) => Math.max(max, r.release), 1);
 }
 
+/** True if `release` is the most recent release present (so the NEW cue auto-
+ *  moves to a future Release 03 without code changes). */
+export function isLatestRelease(records: HasRelease[], release: number): boolean {
+  return release === latestRelease(records);
+}
+
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+/** Format an ISO timestamp (UTC) as "DD MON YYYY · HH:MM UTC", e.g.
+ *  "22 MAY 2026 · 15:16 UTC" — for the HUD "data last pulled" stamp. */
+export function formatPulledAt(iso: string): string {
+  const d = new Date(iso);
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${day} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${hh}:${mm} UTC`;
+}
+
 /** Count of records per release ordinal, e.g. { 1: 161, 2: 24 }. */
 export function releaseCounts(records: HasRelease[]): Record<number, number> {
   const counts: Record<number, number> = {};
