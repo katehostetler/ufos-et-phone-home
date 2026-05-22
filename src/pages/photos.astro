@@ -11,7 +11,7 @@ const imgs = (records as Record[])
 ---
 
 <PageLayout title="PHOTO EVIDENCE" subtitle={`${imgs.length} photographs from declassified files`}>
-  <GalleryFilter mode="nav" activeType="img" />
+  <GalleryFilter mode="nav" activeType="img" records={imgs} />
   <div class="grid">
     {imgs.map((r) => <RecordCard record={r} />)}
   </div>

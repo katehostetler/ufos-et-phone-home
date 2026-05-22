@@ -8,6 +8,8 @@ An interactive archive of the 161 declassified UFO/UAP records the U.S. Departme
 
 The war.gov release is a CSV manifest plus a stack of FBI Cold War files, Navy infrared footage, Apollo-era photos, and military mission reports. This site plots the records that have a known location as pins on a 3D Earth — colour-coded by file type (red = video, cyan = photo, violet = document) — and clicking a pin flies the camera in and opens the report (PDFs render page-by-page inline with pdf.js, scrollable and fit-to-width — works on mobile). The Apollo records sit on a small Moon orbiting the Earth. The ~47 records with no location given have their own page. There's a "Hall of Fame" of the ten strangest, and every record is browsable by type. Each one links back to its original war.gov URL; nothing is altered.
 
+war.gov ships its files in dated **releases**; each record is tagged with a 1-based `release` ordinal (derived from the CSV's "Release Date" column). The most recent drop is flagged with a **NEW** badge on cards and in the modal, gets a subtle HUD-green halo on its globe pins, and can be isolated with the **release filter** on the gallery pages (which combines with the file-type filter). The HUD stamp and the stats on `/about` follow the data — they read "RELEASE_01" for a single drop and "RELEASES 01–02" once a second is folded in.
+
 ## Run it locally
 
 ```bash

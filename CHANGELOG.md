@@ -194,5 +194,16 @@ All notable changes to the ufos-et-phone-home project will be documented in this
 
 ## 2026-05-22
 
+### Added (release dimension — ready for the second war.gov drop)
+- Every record now carries a 1-based **`release`** ordinal (+ raw `releaseDate`), derived in `scripts/build-records.mjs` from the war.gov CSV's "Release Date" column (1 = the 8 May 2026 drop). This is the plumbing to fold in the Department of War's **second file drop ("Release 02")** — once the CSV is refreshed, the second-release records light up everywhere with no further code changes.
+- **"NEW" badge** on record cards (`RecordCard.astro`) and in the record modal (`RecordModal.tsx`) for records from the latest release.
+- **Release filter** on the gallery pages — a second, independent chip row (ALL RELEASES / RELEASE 01 / 02 / …) that **combines (AND)** with the existing file-type filter. Hidden until more than one release is present, so the single-release archive is unchanged.
+- **Subtle "new" treatment** for globe pins at locations holding a latest-release record: the pin's halo rings **HUD green** (the bead keeps its media-type colour) and the hover tooltip gains a **NEW** tag. Wired via a `_hasNew` flag and a `newAccent` option on `makePushpin` (`src/lib/pushpin.ts`).
+- New pure-logic `src/lib/releases.ts` (release helpers) and `releaseFilterChips` in `src/lib/galleryFilter.ts`, both unit-tested (`tests/releases.test.ts`).
+
 ### Added (editor's notes when war.gov contradicts itself)
 - Records where war.gov's own file disagrees with itself now show a quiet **editor's note** in the modal. First case: a report war.gov titles "Middle East" while its own incident-location field — and the source video's title — say the Southern U.S. (which is where the pin sits). The note explains the mismatch instead of letting the title look like a bug. Notes are curated in `data/source-notes.json` (keyed by record id), attached at build time as each record's `sourceNote`, and rendered set apart from the verbatim archive text. Guarded by `tests/sourceNotes.test.ts` and `tests/RecordModal.test.tsx`.
+
+### Changed
+- The HUD stamp, `/about` stats, and the page/social meta description are now **derived from the data** instead of hardcoded: the stamp reads `DECLASSIFIED · RELEASE_01` today and becomes `RELEASES 01–02` automatically once the second drop is built in; `/about` shows a per-release breakdown; the record count in the description is computed from `records.json`.
+- The `/api/pdf` same-origin PDF proxy and its client-side eligibility check (`proxiedPdfUrl`) previously only accepted `https://www.war.gov/medialink/...pdf`. Both now also allow the apex host `https://war.gov/medialink/...pdf` (the allow list is a shared `WAR_GOV_HOSTS` set kept in sync across `functions/api/pdf.js` and `src/lib/pdfProxy.ts`). The `/medialink/` path + `.pdf` + HTTPS-only SSRF guard is unchanged, so look-alike hosts like `war.gov.evil.com` / `notwar.gov` are still rejected. Added `tests/pdfProxy.test.ts` cases for the apex host and the look-alikes.

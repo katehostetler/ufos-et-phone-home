@@ -259,6 +259,18 @@ function parseIncidentDate(s) {
   return { raw: cleaned, year: null, iso: null };
 }
 
+// Map a "Release Date" string (e.g. "5/8/26") to a sortable yyyymmdd integer, so
+// the distinct release dates can be ordered chronologically and each assigned a
+// 1-based ordinal (record.release). Unparseable/empty sorts last.
+function releaseSortKey(s) {
+  const m = (s || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if (!m) return Number.POSITIVE_INFINITY;
+  const [, mm, dd, yy] = m;
+  let yyyy = parseInt(yy, 10);
+  if (yyyy < 100) yyyy += yyyy < 40 ? 2000 : 1900;
+  return yyyy * 10000 + parseInt(mm, 10) * 100 + parseInt(dd, 10);
+}
+
 async function main() {
   const csvText = await fetchCsv();
   const lookup = JSON.parse(await readFile(LOOKUP, 'utf8'));
@@ -276,6 +288,21 @@ async function main() {
     skip_empty_lines: true,
     relax_column_count: true,
   });
+
+  // war.gov stamps every row with the drop it shipped in via the "Release Date"
+  // column (the first drop is 5/8/26). Order the distinct dates chronologically
+  // and assign each a 1-based ordinal — that's record.release (1, 2, …).
+  const releaseDatesSeen = new Map();
+  for (const row of rawRows) {
+    if (!cleanField(row['Title'])) continue;
+    const rd = cleanField(row['Release Date']);
+    if (rd && !releaseDatesSeen.has(rd)) releaseDatesSeen.set(rd, releaseSortKey(rd));
+  }
+  const releaseOrdinal = new Map(
+    [...releaseDatesSeen.entries()]
+      .sort((a, b) => a[1] - b[1])
+      .map(([rd], i) => [rd, i + 1]),
+  );
 
   const records = [];
   const unknownLocations = new Set();
@@ -297,6 +324,8 @@ async function main() {
     const dvidsId = cleanField(row['DVIDS Video ID']);
     const videoTitle = cleanField(row['Video Title']);
     const redaction = cleanField(row['Redaction']);
+    const releaseDate = cleanField(row['Release Date']) || null;
+    const release = releaseDate ? releaseOrdinal.get(releaseDate) ?? 1 : 1;
 
     let id = makeId(row, idx);
     let suffix = 2;
@@ -338,6 +367,8 @@ async function main() {
       redaction: redaction || null,
       sourceNote: sourceNotes[id] || null,
       sourcePage: 'https://www.war.gov/UFO/',
+      release,
+      releaseDate,
     };
 
     // For video records: schedule DVIDS thumbnail fetch.
@@ -442,6 +473,16 @@ async function main() {
   console.log(`✓ Wrote ${records.length} records to src/data/records.json`);
   console.log(`  vid: ${counts.vid || 0} · img: ${counts.img || 0} · pdf: ${counts.pdf || 0}`);
   console.log(`  mapped: ${counts.mapped || 0} · unmapped: ${counts.unmapped || 0}`);
+  const byRelease = records.reduce((acc, r) => {
+    acc[r.release] = (acc[r.release] || 0) + 1;
+    return acc;
+  }, {});
+  console.log(
+    `  releases: ${Object.keys(byRelease)
+      .sort((a, b) => a - b)
+      .map((n) => `0${n}→${byRelease[n]}`)
+      .join(' · ')}`,
+  );
   if (records.length !== EXPECTED_RECORD_COUNT) {
     console.warn(
       `⚠ Record count is ${records.length}, expected ${EXPECTED_RECORD_COUNT}. ` +

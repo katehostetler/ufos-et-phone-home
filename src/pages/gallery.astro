@@ -21,7 +21,7 @@ const counts = {
   title="THE FULL ARCHIVE"
   subtitle={`All ${all.length} records · ${counts.vid} videos · ${counts.img} photos · ${counts.pdf} documents`}
 >
-  <GalleryFilter mode="inline" counts={counts} />
+  <GalleryFilter mode="inline" counts={counts} records={all} />
   <div class="grid">
     {all.map((r) => <RecordCard record={r} />)}
   </div>

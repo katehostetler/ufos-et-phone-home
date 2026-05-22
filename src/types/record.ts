@@ -30,4 +30,8 @@ export interface Record {
    *  location). Curated in data/source-notes.json; null for most records. */
   sourceNote: string | null;
   sourcePage: string;
+  /** 1-based release ordinal (1 = the original 8 May 2026 drop, 2 = the second drop). */
+  release: number;
+  /** Raw "Release Date" string from the war.gov CSV, or null if absent. */
+  releaseDate: string | null;
 }

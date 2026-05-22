@@ -1,14 +1,19 @@
+/** Hosts whose `/medialink/...pdf` URLs are eligible for the same-origin proxy —
+ *  war.gov serves the release from `www.war.gov`, but accept the apex too.
+ *  Keep in sync with the SSRF guard in `functions/api/pdf.js`. */
+const WAR_GOV_HOSTS = new Set(["www.war.gov", "war.gov"]);
+
 /** The same-origin proxy URL for a war.gov PDF, or null if `assetUrl` isn't one.
  *
  * war.gov serves its UFO PDFs without CORS headers, so the in-app pdf.js viewer
  * can't fetch them cross-origin — `/api/pdf` (a Cloudflare Pages Function) proxies
- * them from our own domain. Only `https://www.war.gov/medialink/...pdf` URLs are
+ * them from our own domain. Only `https://(www.)war.gov/medialink/...pdf` URLs are
  * eligible (matches the SSRF guard in `functions/api/pdf.js`). */
 export function proxiedPdfUrl(assetUrl: string | null | undefined): string | null {
   if (!assetUrl) return null;
   try {
     const u = new URL(assetUrl);
-    if (u.protocol !== "https:" || u.hostname !== "www.war.gov" || !u.pathname.startsWith("/medialink/"))
+    if (u.protocol !== "https:" || !WAR_GOV_HOSTS.has(u.hostname) || !u.pathname.startsWith("/medialink/"))
       return null;
     if (!/\.pdf(\?|#|$)/i.test(u.pathname)) return null;
   } catch {
