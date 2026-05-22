@@ -8,6 +8,7 @@ import PinRail from "./PinRail";
 import LunarMoon from "./LunarMoon";
 import { makePushpin, pushpinHitAltitude, PUSHPIN } from "@/lib/pushpin";
 import { applyCityLightShimmer } from "@/lib/globeShimmer";
+import { releaseNumbers, releaseCounts, pad2 } from "@/lib/releases";
 import FloatingUfos from "./FloatingUfos";
 import type { Record, MediaType } from "@/types/record";
 
@@ -49,6 +50,8 @@ export default function GlobeApp({ records }: Props) {
   const [queueType, setQueueType] = useState<QueueType | null>(null);
   // which media type's pin-rail (slim left list) is open, if any
   const [pinRailType, setPinRailType] = useState<MediaType | null>(null);
+  // release filter (null = all): dims the pins NOT in the chosen war.gov drop
+  const [releaseFilter, setReleaseFilter] = useState<number | null>(null);
   // Saved camera position so we can restore the user's view after they close
   // a modal opened by clicking a pin.
   const savedPovRef = useRef<{ lat: number; lng: number; altitude: number } | null>(null);
@@ -345,6 +348,7 @@ export default function GlobeApp({ records }: Props) {
       _ring: boolean;
       _ringRadius: number;
       _hasNew: boolean;
+      _releases: Set<number>;
     };
     const out: PinEntry[] = [];
     for (const recs of byLoc.values()) {
@@ -369,6 +373,8 @@ export default function GlobeApp({ records }: Props) {
         _ringRadius: Math.min(2 + (n - 1) * 0.35, 8),
         // any record here from a release after the first → subtle "new" cue
         _hasNew: recs.some((r) => r.release >= 2),
+        // which release(s) this location's records belong to — for the filter
+        _releases: new Set(recs.map((r) => r.release)),
       });
     }
     return out;
@@ -376,6 +382,10 @@ export default function GlobeApp({ records }: Props) {
 
   // every pin pulses; the ring size carries the record-count signal
   const rings = useMemo(() => points.filter((p) => p._ring), [points]);
+
+  // Distinct releases present + per-release counts — for the globe release filter
+  const releaseChips = useMemo(() => releaseNumbers(records), [records]);
+  const relCounts = useMemo(() => releaseCounts(records), [records]);
 
   // when the queue's active record changes, fly the globe to that location and
   // light its pin up (white beacon) so it's obvious which one you were moved to
@@ -494,10 +504,12 @@ export default function GlobeApp({ records }: Props) {
   // beacon highlight is reserved for the PinRail "you're being flown here" cue.)
   const customThreeObject = useCallback(
     (d: any) => {
+      const dim = releaseFilter != null && !(d._releases as Set<number> | undefined)?.has(releaseFilter);
       const m = makePushpin({
         color: COLORS[(d._pinType ?? d.mediaType) as MediaType],
         touch: isTouch,
         newAccent: !!d._hasNew,
+        dim,
       });
       // The visible pushpin must be invisible to the raycaster: clicks/hovers
       // belong to the transparent pointsData hit-cylinder under it. Otherwise the
@@ -511,7 +523,7 @@ export default function GlobeApp({ records }: Props) {
       pinMeshesRef.current.set(d.location.name, m);
       return m;
     },
-    [isTouch],
+    [isTouch, releaseFilter],
   );
   const customThreeObjectUpdate = useCallback((obj: any, d: any) => {
     if (!globeRef.current) return;
@@ -522,16 +534,50 @@ export default function GlobeApp({ records }: Props) {
     obj.lookAt(0, 0, 0);
     obj.rotateX(-Math.PI / 2);
   }, []);
-  // ring pulse coloured by the pin's type, fading out as it expands
-  const ringColor = useCallback((d: any) => {
-    const rgb =
-      d._pinType === "vid" ? "255,59,59" : d._pinType === "img" ? "90,215,255" : "181,108,255";
-    return (t: number) => `rgba(${rgb}, ${(1 - t) * 0.7})`;
-  }, []);
+  // ring pulse coloured by the pin's type, fading out as it expands. When a
+  // release filter is active, the off-release rings fade to a faint grey.
+  const ringColor = useCallback(
+    (d: any) => {
+      const dim = releaseFilter != null && !(d._releases as Set<number> | undefined)?.has(releaseFilter);
+      if (dim) return (t: number) => `rgba(140,150,160, ${(1 - t) * 0.1})`;
+      const rgb =
+        d._pinType === "vid" ? "255,59,59" : d._pinType === "img" ? "90,215,255" : "181,108,255";
+      return (t: number) => `rgba(${rgb}, ${(1 - t) * 0.7})`;
+    },
+    [releaseFilter],
+  );
   const ringMaxRadius = useCallback((d: any) => d._ringRadius ?? 3.5, []);
 
   return (
     <>
+      {/* Release filter — sits just under the TRACKING ticker (top-right). Lets
+          a returning visitor focus the new drop: picking a release dims the
+          pins of the other release(s) (dim, don't hide) so the chosen drop pops.
+          Hidden until more than one release is present. */}
+      {releaseChips.length > 1 && (
+        <div className="release-filter" role="group" aria-label="Filter the globe by war.gov release">
+          <button
+            type="button"
+            className={`rel-btn ${releaseFilter === null ? "active" : ""}`}
+            onClick={() => setReleaseFilter(null)}
+            title="Show all releases"
+          >
+            ALL
+          </button>
+          {releaseChips.map((n) => (
+            <button
+              key={n}
+              type="button"
+              className={`rel-btn ${releaseFilter === n ? "active" : ""}`}
+              onClick={() => setReleaseFilter((cur) => (cur === n ? null : n))}
+              title={`Show only Release ${pad2(n)} (${relCounts[n]} records)`}
+            >
+              REL {pad2(n)}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Type chips — open the slim PinRail browser for that media type. These
           count records that HAVE a mappable location (so vid+img+pdf here sums to
           114, not 161); the trailing "LOCATION UNKNOWN" chip carries the other 47
