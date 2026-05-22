@@ -1,17 +1,23 @@
 // Builds src/data/records.json from the war.gov UAP CSV.
 //
 // Steps:
-//   1. Read the cached CSV at data/uap-csv.csv (the pinned 8 May 2026 release —
-//      161 records). Set WARGOV_REFRESH=1 to instead pull a fresh CSV from
-//      war.gov and re-cache it (review the diff before committing — war.gov has
-//      silently edited the CSV since launch, e.g. dropping a few duplicate rows,
-//      and the archive is meant to mirror the 161-file release the page states).
+//   1. Read the cached CSV at data/uap-csv.csv. This mirrors war.gov's combined
+//      manifest (uap-data.csv): 222 records across two releases — 158 from the
+//      first tranche (8 May 2026) and 64 from the second (22 May 2026). war.gov
+//      silently edits this file (the first tranche shrank 161 → 158), so the
+//      cache is the source of truth and the archive mirrors what the page lists.
 //   2. Parse rows
 //   3. Normalize fields and detect media type (vid|img|pdf)
 //   4. Geocode Incident Location via data/location-lookup.json
 //   5. Write src/data/records.json
 //
-// Re-run any time: `npm run build:data`  (refresh from war.gov: `WARGOV_REFRESH=1 npm run build:data`)
+// Re-run any time: `npm run build:data`.
+//
+// Refreshing the data: war.gov now sits behind Akamai bot-mitigation that 403s
+// scripted fetches, so `WARGOV_REFRESH=1` (a plain node fetch of CSV_URL) just
+// falls back to the cache. To pull a fresh release, open www.war.gov/UFO/ in a
+// real browser, fetch uap-data.csv from the page context, and overwrite
+// data/uap-csv.csv with it (see README → "Refreshing the war.gov data").
 
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +29,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const ROOT = resolve(__dirname, '..');
 
-const CSV_URL = 'https://www.war.gov/Portals/1/Interactive/2026/UFO/uap-csv.csv';
+const CSV_URL = 'https://www.war.gov/Portals/1/Interactive/2026/UFO/uap-data.csv';
 const CACHED_CSV = resolve(ROOT, 'data/uap-csv.csv');
 const LOOKUP = resolve(ROOT, 'data/location-lookup.json');
 const SOURCE_NOTES = resolve(ROOT, 'data/source-notes.json');
@@ -43,10 +49,11 @@ const FETCH_HEADERS = {
   'Sec-Fetch-Site': 'same-origin',
 };
 
-// Number of records the pinned release (and the war.gov page) is documented as
-// having. The default build must reproduce exactly this from the cached CSV; a
-// WARGOV_REFRESH run that produces a different count is flagged loudly below.
-const EXPECTED_RECORD_COUNT = 161;
+// Number of records the combined release (and the war.gov page) is documented
+// as having: 158 (first tranche) + 64 (second tranche) = 222. The default build
+// must reproduce exactly this from the cached CSV; a refreshed CSV that produces
+// a different count is flagged loudly below (review the diff before committing).
+const EXPECTED_RECORD_COUNT = 222;
 
 async function fetchCsv() {
   // Default: use the pinned cached CSV so the archive always lists the full
