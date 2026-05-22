@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "postinstall": "node scripts/copy-pdfjs-assets.mjs",
-    "build": "node scripts/copy-pdfjs-assets.mjs && node scripts/build-records.mjs && astro build",
+    "build": "node scripts/copy-pdfjs-assets.mjs && astro build",
     "build:data": "node scripts/build-records.mjs",
     "preview": "astro preview",
     "astro": "astro",
