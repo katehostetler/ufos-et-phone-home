@@ -23,6 +23,8 @@ docs/
 
 # build-time scratch
 .wargov-cookies.txt
+# wrangler local dev (miniflare cache/state from `wrangler pages dev`)
+.wrangler/
 
 # playwright + ad-hoc test screenshots
 .playwright-mcp/

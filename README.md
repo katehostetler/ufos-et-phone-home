@@ -14,13 +14,13 @@ war.gov ships its files in dated **releases**; each record is tagged with a 1-ba
 
 ```bash
 npm install
-npm run build:data   # builds src/data/records.json from the cached CSV (~1 min first run; mirrors thumbnails)
+npm run build:data   # (dev) regenerate src/data/records.json from the cached CSV — ~1 min first run, mirrors thumbnails
 npm run dev          # http://localhost:4321
 npm test             # vitest
-npm run build        # production build
+npm run build        # production build — uses the committed src/data/records.json (does NOT run build:data or hit the network)
 ```
 
-The archive mirrors war.gov's combined manifest — **222 records across two releases** (158 from the 8 May 2026 first tranche + 64 from the 22 May 2026 second tranche). Every build reads the cached `data/uap-csv.csv`; the build warns loudly if the record count drifts from 222.
+The archive mirrors war.gov's combined manifest — **222 records across two releases** (158 from the 8 May 2026 first tranche + 64 from the 22 May 2026 second tranche). `npm run build:data` regenerates `src/data/records.json` from the cached `data/uap-csv.csv` (warning loudly if the count drifts from 222); the deploy build uses that committed file as-is, so **production builds never depend on the network**.
 
 ### Refreshing the war.gov data
 
@@ -35,6 +35,8 @@ Deployed on Cloudflare Pages — pushes to `main` build and ship automatically. 
 ## Stack
 
 Astro + React + [`react-globe.gl`](https://github.com/vasturiano/react-globe.gl) (Three.js) + [`pdfjs-dist`](https://github.com/mozilla/pdf.js) (inline PDF viewer) + Tailwind. `scripts/build-records.mjs` parses the war.gov CSV, geocodes the "Incident Location" strings via a static lookup table, scrapes DVIDS for video thumbnails/MP4s, and mirrors war.gov thumbnails into `public/thumbnails/`. The output is `src/data/records.json`; `src/data/featured.json` is the curated Hall of Fame (the build fails if it references a record that no longer exists). `data/source-notes.json` holds curated editor's notes flagging records where war.gov's own CSV is internally inconsistent (keyed by record id); the build attaches each as a record's `sourceNote` and the modal renders it.
+
+The globe (`GlobeAppLoader`) and gallery pages (`GalleryModalRoot`) **fetch the dataset at runtime** from a prerendered `/records.json` endpoint (`src/pages/records.json.ts`) instead of inlining all ~222 records into every page's HTML. This keeps each page's HTML small (15–220 KB) — Cloudflare's edge returns a 500 when serving very large HTML documents, which is what took the site down when the inlined Release-02 pages grew past ~0.5 MB.
 
 ```
 data/                      build-time inputs (CSV, geocode lookups, DVIDS caches, editor's source notes)
