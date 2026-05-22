@@ -26,6 +26,7 @@ const ROOT = resolve(__dirname, '..');
 const CSV_URL = 'https://www.war.gov/Portals/1/Interactive/2026/UFO/uap-csv.csv';
 const CACHED_CSV = resolve(ROOT, 'data/uap-csv.csv');
 const LOOKUP = resolve(ROOT, 'data/location-lookup.json');
+const SOURCE_NOTES = resolve(ROOT, 'data/source-notes.json');
 const DVIDS_THUMBS = resolve(ROOT, 'data/dvids-thumbs.json');
 const DVIDS_MP4S = resolve(ROOT, 'data/dvids-mp4s.json');
 const OUT = resolve(ROOT, 'src/data/records.json');
@@ -273,6 +274,9 @@ function releaseSortKey(s) {
 async function main() {
   const csvText = await fetchCsv();
   const lookup = JSON.parse(await readFile(LOOKUP, 'utf8'));
+  // Curated editor's notes for records where war.gov's own CSV is internally
+  // inconsistent (keyed by record id). Keys starting with "_" are metadata.
+  const sourceNotes = JSON.parse(await readFile(SOURCE_NOTES, 'utf8'));
   const dvidsCache = await loadDvidsThumbs();
   const dvidsCacheStartSize = Object.keys(dvidsCache).length;
   const dvidsMp4Cache = await loadDvidsMp4s();
@@ -361,6 +365,7 @@ async function main() {
       videoTitle: videoTitle || null,
       videoMp4Url: null,
       redaction: redaction || null,
+      sourceNote: sourceNotes[id] || null,
       sourcePage: 'https://www.war.gov/UFO/',
       release,
       releaseDate,

@@ -551,6 +551,15 @@ export default function RecordModal({ records, onClose, closeLabel = "CLOSE" }: 
         {rec.redaction === "TRUE" && <span className="redacted">REDACTED</span>}
       </div>
 
+      {rec.sourceNote && (
+        <p className="modal-source-note" data-testid="source-note">
+          <span className="note-flag" aria-hidden="true">
+            ⓘ
+          </span>
+          <span>{rec.sourceNote}</span>
+        </p>
+      )}
+
       {rec.blurb && (
         <div className="modal-blurb-block">
           <div className="tts-controls">
@@ -911,6 +920,27 @@ export default function RecordModal({ records, onClose, closeLabel = "CLOSE" }: 
           border-radius: 2px;
           background: rgba(255,59,59,.06);
         }
+        /* Editor's note: flags a known inconsistency in war.gov's own source
+           data for this record (e.g. a title that names a different region
+           than the incident-location field + pin). Quiet, factual, set apart
+           from the verbatim archive text above it. */
+        .modal-source-note {
+          display: flex;
+          gap: 8px;
+          margin: 12px 0 0;
+          padding: 9px 12px;
+          font-size: 11px;
+          line-height: 1.55;
+          color: rgba(232,237,243,.7);
+          background: rgba(106,255,200,.045);
+          border: 1px solid rgba(106,255,200,.18);
+          border-radius: 3px;
+        }
+        .modal-source-note .note-flag {
+          flex-shrink: 0;
+          color: var(--color-hud);
+          opacity: .8;
+        }
         /* "NEW" chip — flags a record from the latest release (header + sheet sub) */
         .new-chip {
           flex-shrink: 0;
@@ -922,7 +952,6 @@ export default function RecordModal({ records, onClose, closeLabel = "CLOSE" }: 
           color: var(--color-bg);
           background: var(--color-hud);
           box-shadow: 0 0 8px rgba(106,255,200,.5);
-        }
         .modal-blurb-block {
           margin: 14px 0 18px;
           position: relative;

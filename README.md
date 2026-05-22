@@ -26,10 +26,10 @@ Deployed on Cloudflare Pages — pushes to `main` build and ship automatically. 
 
 ## Stack
 
-Astro + React + [`react-globe.gl`](https://github.com/vasturiano/react-globe.gl) (Three.js) + [`pdfjs-dist`](https://github.com/mozilla/pdf.js) (inline PDF viewer) + Tailwind. `scripts/build-records.mjs` parses the war.gov CSV, geocodes the "Incident Location" strings via a static lookup table, scrapes DVIDS for video thumbnails/MP4s, and mirrors war.gov thumbnails into `public/thumbnails/`. The output is `src/data/records.json`; `src/data/featured.json` is the curated Hall of Fame (the build fails if it references a record that no longer exists).
+Astro + React + [`react-globe.gl`](https://github.com/vasturiano/react-globe.gl) (Three.js) + [`pdfjs-dist`](https://github.com/mozilla/pdf.js) (inline PDF viewer) + Tailwind. `scripts/build-records.mjs` parses the war.gov CSV, geocodes the "Incident Location" strings via a static lookup table, scrapes DVIDS for video thumbnails/MP4s, and mirrors war.gov thumbnails into `public/thumbnails/`. The output is `src/data/records.json`; `src/data/featured.json` is the curated Hall of Fame (the build fails if it references a record that no longer exists). `data/source-notes.json` holds curated editor's notes flagging records where war.gov's own CSV is internally inconsistent (keyed by record id); the build attaches each as a record's `sourceNote` and the modal renders it.
 
 ```
-data/                      build-time inputs (CSV, geocode lookups, DVIDS caches)
+data/                      build-time inputs (CSV, geocode lookups, DVIDS caches, editor's source notes)
 public/thumbnails/         mirrored war.gov thumbnails
 public/textures/           earth + moon textures
 scripts/build-records.mjs  the data pipeline
