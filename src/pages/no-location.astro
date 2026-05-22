@@ -20,7 +20,7 @@ const counts = {
   title="LOCATION UNKNOWN"
   subtitle={`${noLoc.length} records the files give no incident location for — they can't be pinned to the globe · mostly Cold War FBI files`}
 >
-  <GalleryFilter mode="inline" counts={counts} />
+  <GalleryFilter mode="inline" counts={counts} records={noLoc} />
   <div class="grid">
     {noLoc.map((r) => <RecordCard record={r} />)}
   </div>

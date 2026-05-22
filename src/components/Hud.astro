@@ -1,5 +1,10 @@
 ---
 // (no props — record count lives in the Ticker on the right side of the globe)
+import records from "@/data/records.json";
+import { releaseStampLabel } from "@/lib/releases";
+// "RELEASE_01" while a single drop is loaded; "RELEASES 01–02" once the second
+// drop is built in — derived from the data so it never goes stale.
+const stamp = releaseStampLabel(records as { release: number }[]);
 ---
 
 <header class="top">
@@ -9,7 +14,7 @@
   </a>
   <span class="clock" id="clock">UTC --:--:--</span>
   <div class="hud-right">
-    <span class="stamp">DECLASSIFIED · RELEASE_01</span>
+    <span class="stamp">DECLASSIFIED · {stamp}</span>
   </div>
 </header>
 

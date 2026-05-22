@@ -226,6 +226,20 @@ body::after {
 .pin-tooltip.vid .pt-count { background: var(--color-vid); color: #fff; }
 .pin-tooltip.img .pt-count { background: var(--color-img); color: #04060b; }
 .pin-tooltip.pdf .pt-count { background: var(--color-pdf); color: #fff; }
+/* "NEW" pill — flags a location holding a latest-release record (HUD green) */
+.pin-tooltip .pt-new {
+  flex-shrink: 0;
+  margin-left: 6px;
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 9px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: #04060b;
+  background: var(--color-hud);
+  box-shadow: 0 0 8px rgba(106,255,200,.5);
+}
 .pin-tooltip .ttl { font-weight: 600; }
 .pin-tooltip .meta { font-size: 9px; opacity: .65; margin-top: 3px; letter-spacing: .12em; text-transform: uppercase; }
 

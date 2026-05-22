@@ -2,6 +2,7 @@
 // src/components/GalleryFilter.astro). Kept here so it's unit-testable.
 
 import type { MediaType } from "@/types/record";
+import { pad2 } from "@/lib/releases";
 
 export type FilterKey = "all" | MediaType;
 export type FilterMode = "inline" | "nav";
@@ -54,3 +55,44 @@ export function galleryFilterChips(
 /** URL-hash slug ⇆ media type, for the in-place filter's shareable/back-nav state. */
 export const HASH_FOR_TYPE: Record<MediaType, string> = { vid: "video", img: "photo", pdf: "document" };
 export const TYPE_FOR_HASH: Record<string, MediaType> = { video: "vid", photo: "img", document: "pdf" };
+
+// ── release filter (second, independent axis — combines with the type filter) ──
+
+export type ReleaseKey = "all" | number;
+
+export interface ReleaseChip {
+  /** "all" or a release ordinal. */
+  key: ReleaseKey;
+  label: string;
+  count: number;
+  active: boolean;
+  /** true for the most-recent release — gets the "· NEW" accent. */
+  isLatest: boolean;
+}
+
+/**
+ * Build the release-filter chips from a per-release count map (counts within
+ * THIS page's record set, e.g. videos-per-release on /videos).
+ *
+ * Returns an EMPTY array when only a single release is present — so the control
+ * stays invisible until there's actually a second drop (no dead "RELEASE 01"
+ * chip on a single-release archive).
+ */
+export function releaseFilterChips(counts: Record<number, number>): ReleaseChip[] {
+  const releases = Object.keys(counts)
+    .map(Number)
+    .sort((a, b) => a - b);
+  if (releases.length <= 1) return [];
+  const latest = releases[releases.length - 1];
+  const total = releases.reduce((s, n) => s + counts[n], 0);
+  return [
+    { key: "all", label: "ALL RELEASES", count: total, active: true, isLatest: false },
+    ...releases.map((n) => ({
+      key: n,
+      label: `RELEASE ${pad2(n)}`,
+      count: counts[n],
+      active: false,
+      isLatest: n === latest,
+    })),
+  ];
+}

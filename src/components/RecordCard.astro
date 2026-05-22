@@ -4,7 +4,7 @@ interface Props { record: Record; }
 const { record } = Astro.props;
 ---
 
-<article class={`card ${record.mediaType}`}>
+<article class={`card ${record.mediaType}`} data-release={record.release}>
   <button class="card-link" data-record-id={record.id} type="button" aria-label={`Open ${record.title}`}>
     <div class="thumb">
       {record.thumbnailUrl ? (
@@ -12,6 +12,7 @@ const { record } = Astro.props;
       ) : (
         <div class="thumb-placeholder">NO PREVIEW</div>
       )}
+      {record.release >= 2 && <span class="new-badge">NEW</span>}
       <span class={`type-badge ${record.mediaType}`}>{record.mediaType.toUpperCase()}</span>
     </div>
     <div class="card-body">
@@ -84,6 +85,20 @@ const { record } = Astro.props;
   .type-badge.img { background: rgba(90,215,255,.85); color: #04060b; }
   .type-badge.pdf { background: rgba(181,108,255,.9);  color: #fff; }
 
+  /* "NEW" — flags a record from the latest release (top-left, opposite the type badge) */
+  .new-badge {
+    position: absolute;
+    top: 8px; left: 8px;
+    font-size: 9px;
+    letter-spacing: .2em;
+    padding: 3px 6px;
+    border-radius: 2px;
+    font-weight: 700;
+    background: var(--color-hud);
+    color: var(--color-bg);
+    box-shadow: 0 0 8px rgba(106,255,200,.55);
+  }
+
   .card-body { padding: 12px 14px 14px; }
   .card-meta {
     display: flex;
@@ -127,7 +142,8 @@ const { record } = Astro.props;
       font-size: 8px;
       letter-spacing: .1em;
     }
-    .type-badge {
+    .type-badge,
+    .new-badge {
       font-size: 8px;
       padding: 2px 5px;
       letter-spacing: .15em;

@@ -11,7 +11,7 @@ const vids = (records as Record[])
 ---
 
 <PageLayout title="VIDEO FOOTAGE" subtitle={`${vids.length} declassified videos · sortable by year`}>
-  <GalleryFilter mode="nav" activeType="vid" />
+  <GalleryFilter mode="nav" activeType="vid" records={vids} />
   <div class="grid">
     {vids.map((r) => <RecordCard record={r} />)}
   </div>

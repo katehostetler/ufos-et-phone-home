@@ -344,6 +344,7 @@ export default function GlobeApp({ records }: Props) {
       _count: number;
       _ring: boolean;
       _ringRadius: number;
+      _hasNew: boolean;
     };
     const out: PinEntry[] = [];
     for (const recs of byLoc.values()) {
@@ -366,6 +367,8 @@ export default function GlobeApp({ records }: Props) {
         // the "spot circle" — grows with the record count, capped so it doesn't
         // swallow a continent
         _ringRadius: Math.min(2 + (n - 1) * 0.35, 8),
+        // any record here from a release after the first → subtle "new" cue
+        _hasNew: recs.some((r) => r.release >= 2),
       });
     }
     return out;
@@ -476,9 +479,10 @@ export default function GlobeApp({ records }: Props) {
       const t: MediaType = d._pinType ?? d.mediaType;
       const n: number = d._count ?? 1;
       const countBadge = n > 1 ? `<span class="pt-count">${n} RECORDS</span>` : "";
+      const newBadge = d._hasNew ? `<span class="pt-new">NEW</span>` : "";
       const meta = n > 1 ? "CLICK TO BROWSE ALL" : escapeHtml(d.agency) + (d.year ? " · " + d.year : "");
       return `<div class="pin-tooltip ${t}">
-            <div class="loc"><span class="pt-icon">${PIN_GLYPHS[t] ?? ""}</span>${escapeHtml(d.location.name)}${countBadge}</div>
+            <div class="loc"><span class="pt-icon">${PIN_GLYPHS[t] ?? ""}</span>${escapeHtml(d.location.name)}${countBadge}${newBadge}</div>
             <div class="ttl">${escapeHtml(truncate(d.title, 60))}</div>
             <div class="meta">${meta}</div>
           </div>`;
@@ -490,7 +494,11 @@ export default function GlobeApp({ records }: Props) {
   // beacon highlight is reserved for the PinRail "you're being flown here" cue.)
   const customThreeObject = useCallback(
     (d: any) => {
-      const m = makePushpin({ color: COLORS[(d._pinType ?? d.mediaType) as MediaType], touch: isTouch });
+      const m = makePushpin({
+        color: COLORS[(d._pinType ?? d.mediaType) as MediaType],
+        touch: isTouch,
+        newAccent: !!d._hasNew,
+      });
       // The visible pushpin must be invisible to the raycaster: clicks/hovers
       // belong to the transparent pointsData hit-cylinder under it. Otherwise the
       // bead — which sits closer to the camera than the cylinder — is the nearest

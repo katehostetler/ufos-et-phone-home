@@ -1,6 +1,8 @@
 ---
 import "@/styles/global.css";
 import { buildSocialMeta } from "@/lib/socialMeta";
+import records from "@/data/records.json";
+import { releaseNumbers } from "@/lib/releases";
 
 interface Props {
   title?: string;
@@ -9,9 +11,12 @@ interface Props {
   image?: string;
 }
 
+const total = (records as { release: number }[]).length;
+const releaseWord = releaseNumbers(records as { release: number }[]).length > 1 ? "releases" : "release";
+
 const {
   title = "UFOs / ET Phone Home — Declassified",
-  description = "An interactive archive of the 161 declassified UFO/UAP records the U.S. Department of War released on war.gov in May 2026, plotted onto a rotating 3D globe.",
+  description = `An interactive archive of the ${total} declassified UFO/UAP records the U.S. Department of War released on war.gov in the May 2026 ${releaseWord}, plotted onto a rotating 3D globe.`,
   image,
 } = Astro.props;
 

@@ -28,7 +28,14 @@ export interface PushpinOpts {
   color: string;
   regional?: boolean;
   touch?: boolean;
+  /** Latest-release marker — rings the bead in HUD green instead of a tint of its
+   *  own colour, so newly-dropped locations read as "new" while the bead keeps
+   *  its media-type colour. */
+  newAccent?: boolean;
 }
+
+/** HUD green — the "new"/highlight accent (matches PIN_HIGHLIGHT in GlobeApp). */
+const NEW_ACCENT_COLOR = 0x6affc8;
 
 /** The marker altitude (fraction of globe radius) for a record, incl. touch pump. */
 export function pushpinAltitude(opts: { regional?: boolean; touch?: boolean }): number {
@@ -99,10 +106,18 @@ export function makePushpin(opts: PushpinOpts): THREE.Group {
 
   // bright contrasting ring around the button — a light tint of the bead colour,
   // lying flat against the surface. Child of the bead so it tracks its flatten.
-  const haloColor = color.clone().lerp(new THREE.Color(0xffffff), 0.55);
+  // Latest-release pins ring HUD green instead, as a subtle "new" cue.
+  const haloColor = opts.newAccent
+    ? new THREE.Color(NEW_ACCENT_COLOR)
+    : color.clone().lerp(new THREE.Color(0xffffff), 0.55);
   const halo = new THREE.Mesh(
     new THREE.TorusGeometry(beadR * PUSHPIN.haloRadiusMul, beadR * PUSHPIN.haloTubeMul, 6, 22),
-    new THREE.MeshBasicMaterial({ color: haloColor, transparent: true, opacity: 0.8, depthWrite: false }),
+    new THREE.MeshBasicMaterial({
+      color: haloColor,
+      transparent: true,
+      opacity: opts.newAccent ? 0.95 : 0.8,
+      depthWrite: false,
+    }),
   );
   halo.rotation.x = Math.PI / 2; // hole-axis along the bead's local +Y (radial) → ring lies flat
   bead.add(halo);
