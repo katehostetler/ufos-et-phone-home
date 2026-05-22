@@ -1,12 +1,12 @@
 # UFOs / ET Phone Home
 
-An interactive archive of the 161 declassified UFO/UAP records the U.S. Department of War released on war.gov in May 2026, plotted onto a rotating 3D globe.
+An interactive archive of the 222 declassified UFO/UAP records the U.S. Department of War released on war.gov across two May 2026 drops, plotted onto a rotating 3D globe.
 
 **Live: [ufos.withkate.ai](https://ufos.withkate.ai)**
 
 ## What it is
 
-The war.gov release is a CSV manifest plus a stack of FBI Cold War files, Navy infrared footage, Apollo-era photos, and military mission reports. This site plots the records that have a known location as pins on a 3D Earth — colour-coded by file type (red = video, cyan = photo, violet = document) — and clicking a pin flies the camera in and opens the report (PDFs render page-by-page inline with pdf.js, scrollable and fit-to-width — works on mobile). The Apollo records sit on a small Moon orbiting the Earth. The ~47 records with no location given have their own page. There's a "Hall of Fame" of the ten strangest, and every record is browsable by type. Each one links back to its original war.gov URL; nothing is altered.
+The war.gov release is a CSV manifest plus a stack of FBI Cold War files, Navy infrared footage, Apollo-era photos, and military mission reports. This site plots the records that have a known location as pins on a 3D Earth — colour-coded by file type (red = video, cyan = photo, violet = document) — and clicking a pin flies the camera in and opens the report (PDFs render page-by-page inline with pdf.js, scrollable and fit-to-width — works on mobile). The Apollo records sit on a small Moon orbiting the Earth. The ~52 records with no location given have their own page. There's a "Hall of Fame" of the ten strangest, and every record is browsable by type. Each one links back to its original war.gov URL; nothing is altered.
 
 war.gov ships its files in dated **releases**; each record is tagged with a 1-based `release` ordinal (derived from the CSV's "Release Date" column). The most recent drop is flagged with a **NEW** badge on cards and in the modal, gets a subtle HUD-green halo on its globe pins, and can be isolated with the **release filter** on the gallery pages (which combines with the file-type filter). The HUD stamp and the stats on `/about` follow the data — they read "RELEASE_01" for a single drop and "RELEASES 01–02" once a second is folded in.
 
@@ -20,7 +20,15 @@ npm test             # vitest
 npm run build        # production build
 ```
 
-The archive is pinned to the May 2026 release (161 records) — every build reads the cached `data/uap-csv.csv`. To pull a fresh copy from war.gov and review the diff: `WARGOV_REFRESH=1 npm run build:data` (the build warns if the record count changes).
+The archive mirrors war.gov's combined manifest — **222 records across two releases** (158 from the 8 May 2026 first tranche + 64 from the 22 May 2026 second tranche). Every build reads the cached `data/uap-csv.csv`; the build warns loudly if the record count drifts from 222.
+
+### Refreshing the war.gov data
+
+war.gov now sits behind **Akamai bot-mitigation** that 403s scripted clients, so `WARGOV_REFRESH=1 npm run build:data` (a plain `fetch` of `CSV_URL`) just gets blocked and falls back to the cache. To pull a fresh release you need a real browser:
+
+1. Open <https://www.war.gov/UFO/> in a browser (this solves Akamai's JS challenge).
+2. From the page's own origin, fetch the live manifest and save it — it's served at `https://www.war.gov/Portals/1/Interactive/2026/UFO/uap-data.csv` (war.gov renamed it from `uap-csv.csv`; the page's records table loads `uap-data.csv`).
+3. Overwrite `data/uap-csv.csv` with the fetched CSV, then run `npm run build:data` and **review the diff** — war.gov silently edits the file (the first tranche quietly shrank 161 → 158, and it zero-pads record ids, e.g. `DOW-UAP-PR45` → `DOW-UAP-PR045`). New `Incident Location` strings need adding to `data/location-lookup.json`, and `src/data/featured.json` / `data/source-notes.json` ids must be re-pointed if a referenced record was re-slugged (the build fails / the note silently drops otherwise).
 
 Deployed on Cloudflare Pages — pushes to `main` build and ship automatically. The site is served at the custom domain **ufos.withkate.ai**; the old `et-phone-home.pages.dev` host 301-redirects there (`functions/_middleware.js`). The "Listen" feature uses ElevenLabs if `ELEVENLABS_API_KEY` is set in the Pages environment, otherwise the browser's built-in speech synthesis.
 

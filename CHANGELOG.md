@@ -194,6 +194,12 @@ All notable changes to the ufos-et-phone-home project will be documented in this
 
 ## 2026-05-22
 
+### Added (the war.gov second drop is live — Release 02)
+- **The Department of War's second tranche (22 May 2026) is in.** The archive grew from 161 to **222 records**: 64 new files alongside the first tranche, which war.gov republished at 158 (down from 161) in its combined manifest. The newcomers span CIA and ODNI documents, more NASA Apollo/Gemini/Mercury transcripts, DOE/PANTEX imagery, and fresh military infrared footage across CENTCOM, INDOPACOM, EUCOM and more. Every Release 02 record carries the **NEW** badge, a HUD-green pin halo, and folds into the release filter — all lit up automatically by the release-dimension plumbing (below).
+- Pulled war.gov's combined manifest, which it renamed `uap-csv.csv` → `uap-data.csv`. war.gov now sits behind Akamai bot-mitigation, so a fresh pull runs through a real browser rather than a scripted fetch (documented in the README under "Refreshing the war.gov data").
+- Geocoded the second drop's new `Incident Location` strings so its records appear on the globe — CENTCOM (32 records), NORTHCOM, EUCOM, AFRICOM, INDOPACOM, New Mexico, Texas, the Yellow Sea, the North Atlantic, the Southeastern/Midwestern U.S., the former USSR, and Cislunar Space. Mapped records rose 118 → 170 (Release 02 alone is 59 of 64 on the map; the rest list no location).
+- Re-pointed the Hall of Fame (`featured.json`) and the editor's-note (`source-notes.json`) ids to war.gov's newly zero-padded record slugs (e.g. `nasa-uap-d3` → `nasa-uap-d003`, `dow-uap-pr45` → `dow-uap-pr045`), so the curated picks and notes survive the re-edit.
+
 ### Added (release dimension — ready for the second war.gov drop)
 - Every record now carries a 1-based **`release`** ordinal (+ raw `releaseDate`), derived in `scripts/build-records.mjs` from the war.gov CSV's "Release Date" column (1 = the 8 May 2026 drop). This is the plumbing to fold in the Department of War's **second file drop ("Release 02")** — once the CSV is refreshed, the second-release records light up everywhere with no further code changes.
 - **"NEW" badge** on record cards (`RecordCard.astro`) and in the record modal (`RecordModal.tsx`) for records from the latest release.
