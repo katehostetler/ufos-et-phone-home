@@ -170,7 +170,7 @@ const featured = resolveFeatured(featuredRaw as any, all);
   .dock {
     position: fixed;
     left: 0; right: 0; bottom: 0;
-    height: 84px;
+    height: 92px;
     z-index: 7;
     background: linear-gradient(to top, rgba(4,6,11,.93) 0%, rgba(4,6,11,.66) 46%, rgba(4,6,11,0) 100%);
     overflow: hidden;
@@ -182,7 +182,7 @@ const featured = resolveFeatured(featuredRaw as any, all);
     display: flex;
     align-items: flex-end;
     gap: 14px;
-    padding-bottom: 13px;
+    padding-bottom: 22px;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
@@ -300,8 +300,8 @@ const featured = resolveFeatured(featuredRaw as any, all);
     }
     :global(.filterbar) .chip .swatch { width: 6px; height: 6px; }
     /* Dock — coverflow arch (see desktop rules); a touch shorter on mobile. */
-    .dock { height: 76px; }
-    .dock-scroll { gap: 10px; padding-bottom: 11px; }
+    .dock { height: 84px; }
+    .dock-scroll { gap: 10px; padding-bottom: 18px; }
     .dock .chip {
       padding: 6px 12px;
       font-size: 11px;
