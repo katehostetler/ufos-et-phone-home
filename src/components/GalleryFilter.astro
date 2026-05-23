@@ -204,14 +204,15 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: rgba(255, 255, 255, 0.85);
     border-radius: 2px;
-    padding: 5px 12px;
+    padding: 6px 13px;
     font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.15em;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     text-decoration: none;
     cursor: pointer;
@@ -219,18 +220,25 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
     user-select: none;
   }
   .gf-chip:hover {
-    border-color: rgba(255, 255, 255, 0.3);
-    color: rgba(255, 255, 255, 0.9);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
   }
   .gf-swatch {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
   }
   .gf-vid .gf-swatch { background: var(--color-vid); box-shadow: 0 0 6px var(--color-vid); }
   .gf-img .gf-swatch { background: var(--color-img); box-shadow: 0 0 6px var(--color-img); }
   .gf-pdf .gf-swatch { background: var(--color-pdf); box-shadow: 0 0 6px var(--color-pdf); }
-  /* active state — tinted in the type colour (HUD green for ALL) */
+  /* Visible, type-tinted outlines so each (inactive) chip reads clearly on the
+     dark page — matches its swatch colour. */
+  .gf-all { border-color: rgba(106, 255, 200, 0.5); }
+  .gf-vid { border-color: rgba(255, 59, 59, 0.5); }
+  .gf-img { border-color: rgba(90, 215, 255, 0.5); }
+  .gf-pdf { border-color: rgba(181, 108, 255, 0.5); }
+  .gf-rel { border-color: rgba(106, 255, 200, 0.45); }
+  /* active state — tinted fill in the type colour (HUD green for ALL) */
   .gf-chip.active.gf-all { color: var(--color-hud); border-color: rgba(106, 255, 200, 0.55); background: rgba(106, 255, 200, 0.1); }
   .gf-chip.active.gf-vid { color: var(--color-vid); border-color: rgba(255, 59, 59, 0.55);  background: rgba(255, 59, 59, 0.1); }
   .gf-chip.active.gf-img { color: var(--color-img); border-color: rgba(90, 215, 255, 0.55); background: rgba(90, 215, 255, 0.1); }
@@ -253,8 +261,8 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
   @media (max-width: 767px) {
     .gallery-filter { gap: 6px; margin-bottom: 18px; }
     .gf-row { gap: 6px; }
-    .gf-chip { font-size: 9px; padding: 4px 9px; letter-spacing: 0.08em; gap: 5px; }
-    .gf-swatch { width: 5px; height: 5px; }
-    .gf-new-tag { font-size: 7px; margin-left: 4px; }
+    .gf-chip { font-size: 11px; padding: 6px 11px; letter-spacing: 0.06em; gap: 6px; }
+    .gf-swatch { width: 6px; height: 6px; }
+    .gf-new-tag { font-size: 8px; margin-left: 5px; }
   }
 </style>

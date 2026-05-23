@@ -248,3 +248,4 @@ All notable changes to the ufos-et-phone-home project will be documented in this
 - **`BROWSE GALLERY` is now a boxed chip** in the globe dock, matching the `NO LOCATION` and `HALL OF FAME` chips beside it (was a borderless text link).
 - **Centered the globe's top controls**: the VIDEO / PHOTO / DOCUMENT filterbar is centered at the top on mobile (it already was on desktop), and the `NEW: RELEASE 02` shortcut is centered directly below it (was top-left).
 - **Dropped the redundant count line on `/gallery`** ("All 222 records · 86 videos · …") — it just repeated the numbers and file types already shown in the filter chips right below it. The other gallery pages keep their (descriptive) subtitles.
+- **Made the gallery filter chips easier to read**: larger text (esp. on mobile), bolder weight, brighter labels, and clearly visible **type-coloured outlines** (each chip's border now matches its swatch colour) instead of the near-invisible faint-white border.
