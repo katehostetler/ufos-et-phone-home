@@ -846,7 +846,7 @@ body::after {
 @media (max-width: 767px) {
   /* centered, just below the filterbar (which sits under the 48px header) */
   .new-release-shortcut {
-    top: 112px;
+    top: 98px;
     font-size: 11px;
     letter-spacing: .1em;
     padding: 7px 12px;
