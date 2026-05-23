@@ -11,12 +11,7 @@ import { resolveFeatured } from "@/lib/featured";
 import type { Record } from "@/types/record";
 
 const all = records as Record[];
-const counts = {
-  vid: all.filter((r) => r.mediaType === "vid").length,
-  img: all.filter((r) => r.mediaType === "img").length,
-  pdf: all.filter((r) => r.mediaType === "pdf").length,
-  unmapped: all.filter((r) => !r.hasLocation).length,
-};
+const unmappedCount = all.filter((r) => !r.hasLocation).length;
 
 const featured = resolveFeatured(featuredRaw as any, all);
 ---
@@ -31,9 +26,6 @@ const featured = resolveFeatured(featuredRaw as any, all);
 
     <HallOfFameOverlay client:only="react" featured={featured} />
 
-    <!-- ★ HALL OF FAME chip — bottom-left, above the dock -->
-    <button type="button" class="chip hof-chip" data-open="hall-of-fame" title="The wildest files in the release"><span class="hof-star">★</span> HALL OF FAME</button>
-
     <!-- ⓘ ABOUT chip — bottom-right corner (icon-only on mobile) -->
     <a href="/about" class="chip info-chip" title="About this archive" aria-label="About this archive"><span class="info-glyph">i</span><span class="info-text"> ABOUT</span></a>
 
@@ -41,15 +33,14 @@ const featured = resolveFeatured(featuredRaw as any, all);
       <a href="/gallery" class="dock-label" title={`Browse the full archive (${all.length} records)`}>
         <span class="dl-icon">▦</span><span class="dl-text">BROWSE GALLERY</span>
       </a>
-      <a href="/videos" data-queue="vid" class="chip vid active chip-icon" title={`Browse all ${counts.vid} videos`} aria-label={`Browse all ${counts.vid} videos`}>
-        <span class="chip-glyph">▶</span>
+      <a href="/no-location" class="chip noloc active" title={`Browse the ${unmappedCount} records whose files give no location — they can't be pinned to the globe`}>
+        <span class="swatch"></span>
+        <span class="noloc-full">LOCATION UNKNOWN</span>
+        <span class="noloc-short">NO LOCATION</span> · {unmappedCount}
       </a>
-      <a href="/photos" data-queue="img" class="chip img active chip-icon" title={`Browse all ${counts.img} photos`} aria-label={`Browse all ${counts.img} photos`}>
-        <span class="chip-glyph">⊡</span>
-      </a>
-      <a href="/files" data-queue="pdf" class="chip pdf active chip-icon" title={`Browse all ${counts.pdf} documents`} aria-label={`Browse all ${counts.pdf} documents`}>
-        <span class="chip-glyph">▤</span>
-      </a>
+      <button type="button" class="chip hof-chip" data-open="hall-of-fame" title="The wildest files in the release">
+        <span class="hof-star">★</span> HALL OF FAME
+      </button>
     </footer>
 
     <div class="banner-instr banner-pointer">DRAG TO ROTATE · SCROLL TO ZOOM · CLICK PINS</div>
@@ -251,8 +242,6 @@ const featured = resolveFeatured(featuredRaw as any, all);
       font-size: 8.5px;
       letter-spacing: .08em;
     }
-    .dock .chip-icon { padding: 4px 9px; }
-    .dock .chip-icon .chip-glyph { font-size: 18px; }
     .dock-label { font-size: 8px; letter-spacing: .1em; padding-right: 8px; margin-right: 0; gap: 6px; }
     .dock-label .dl-icon { font-size: 17px; }
 

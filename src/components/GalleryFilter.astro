@@ -97,8 +97,9 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
   //   • type    — inline buttons (ALL/VIDEO/PHOTO/DOCUMENT), matched against the
   //               <article class="card vid|img|pdf"> class. (On the per-type nav
   //               pages the type chips are <a> links, not buttons — no JS here.)
-  //   • release — buttons (ALL RELEASES/RELEASE 01/02/…), matched against the
-  //               card's data-release. Only rendered when >1 release exists.
+  //   • release — buttons (RELEASE 01/02/…), matched against the card's
+  //               data-release; clicking the active one toggles back to all
+  //               releases. Only rendered when >1 release exists.
   // A card is shown only when it matches BOTH active keys. The type choice is
   // mirrored in the URL hash (#video / #photo / #document) so it's shareable /
   // survives back-nav. No-ops on pages that render neither set of buttons.
@@ -142,7 +143,9 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
     );
     releaseChips.forEach((chip) =>
       chip.addEventListener("click", () => {
-        activeRelease = chip.dataset.releaseFilter ?? "all";
+        const key = chip.dataset.releaseFilter ?? "all";
+        // toggle — clicking the active release clears it back to all releases
+        activeRelease = activeRelease === key ? "all" : key;
         apply(false);
       }),
     );

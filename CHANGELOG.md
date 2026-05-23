@@ -236,3 +236,7 @@ All notable changes to the ufos-et-phone-home project will be documented in this
 
 ### Added
 - **`NEW: RELEASE 02` shortcut** on the globe homepage — a prominent, pulsing CTA (top-left) that filters the globe straight to the newest war.gov drop (dims the older release's pins, mirroring the existing REL filter). It stays visible on mobile, where the terse top-right REL filter is hidden, and its label tracks the latest release ordinal automatically. Wired in `GlobeApp.tsx` to the existing `releaseFilter` state; toggling it off restores ALL.
+
+### Changed (gallery filter + globe dock)
+- **Dropped the redundant `ALL RELEASES` chip** from the gallery pages' release filter (`releaseFilterChips`). It just duplicated the type filter's `ALL`; the release chips are now toggles — clicking the active release clears back to all releases.
+- **Reworked the globe homepage's bottom dock.** It now reads `BROWSE GALLERY · NO LOCATION · HALL OF FAME`. The `NO LOCATION` chip moved here from the top filterbar (which now holds only the VIDEO / PHOTO / DOCUMENT pin-browser chips), the Hall of Fame chip moved into the dock (was floating bottom-left), and the duplicate video/photo/document icon buttons were removed from the dock (the top filterbar already browses those by type).

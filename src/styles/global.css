@@ -161,11 +161,6 @@ body::after {
   .chip.noloc .noloc-short { display: inline; }
 }
 
-/* Icon-only dock chip (vid/img/pdf) — just the coloured glyph in its coloured
-   box; no swatch dot. The glyph inherits the chip's media-type colour. */
-.chip-icon { padding: 4px 13px; gap: 0; }
-.chip-icon .chip-glyph { font-size: 21px; line-height: 1; letter-spacing: 0; }
-
 /* Pin tooltip used by globe.gl. The wrapper div globe.gl (kapsule) injects
    has class `float-tooltip-kap` and lives inside `.scene-container`. Both
    need explicit z-index + visible overflow so hover labels never get occluded
@@ -287,12 +282,8 @@ body::after {
 /* HALL OF FAME — chip, overlay, card rail                       */
 /* ============================================================ */
 
-/* Chip pinned bottom-left, above the 56px dock — purple, matching "ET PHONE HOME" */
+/* Lives in the bottom dock — purple, matching "ET PHONE HOME" */
 .hof-chip {
-  position: fixed;
-  left: 12px;
-  bottom: 64px;
-  z-index: 7;
   color: var(--color-hof);
   border-color: rgba(199,148,255,.55);
   background: rgba(168,99,255,.1);
@@ -1065,8 +1056,6 @@ body::after {
 
   /* Hall of Fame — mobile layout */
   .hof-chip {
-    bottom: 60px;
-    left: 8px;
     font-size: 9px;
   }
   .hof-inner {
