@@ -953,6 +953,7 @@ export default function RecordModal({ records, onClose, closeLabel = "CLOSE" }: 
           color: var(--color-bg);
           background: var(--color-hud);
           box-shadow: 0 0 8px rgba(106,255,200,.5);
+        }
         .modal-blurb-block {
           margin: 14px 0 18px;
           position: relative;

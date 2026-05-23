@@ -224,3 +224,15 @@ All notable changes to the ufos-et-phone-home project will be documented in this
 
 ### Changed (less HUD chrome)
 - Removed the always-ticking real-time **UTC clock** from the HUD — the `DATA` (last-pulled) and `DECLASSIFIED · RELEASES 01–02` stamps carry what matters.
+
+## 2026-05-23
+
+### Fixed
+- **Mobile record sheet rendered with broken fonts/spacing.** A missing closing `}` on the `.new-chip` rule in `RecordModal.tsx`'s `<style>` block meant every rule after it — including the entire mobile bottom-sheet `@media` block — got swallowed as CSS-nested children of `.new-chip` and never applied. Tapping a pin/entry on mobile fell back to default browser type and layout. Closing the brace restores the sheet's (and the desktop modal's blurb/actions/nav) styling.
+
+### Changed
+- **HUD top-right stamp** now reads just `DECLASSIFIED` (dropped the `· RELEASES 01–02` suffix) and is rendered in **white** (was the red "classified" treatment); its box border/background were neutralised to match. Removed the now-unused release-stamp wiring from `Hud.astro`.
+- **`UFOS / ET PHONE HOME` brand stays on one line** — added `white-space: nowrap` so the title no longer wraps to a second line on narrow phones.
+
+### Added
+- **`NEW: RELEASE 02` shortcut** on the globe homepage — a prominent, pulsing CTA (top-left) that filters the globe straight to the newest war.gov drop (dims the older release's pins, mirroring the existing REL filter). It stays visible on mobile, where the terse top-right REL filter is hidden, and its label tracks the latest release ordinal automatically. Wired in `GlobeApp.tsx` to the existing `releaseFilter` state; toggling it off restores ALL.

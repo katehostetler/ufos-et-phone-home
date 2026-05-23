@@ -789,6 +789,79 @@ body::after {
   /* the ticker is hidden on mobile; the gallery pages carry the release filter there */
   .release-filter { display: none; }
 }
+
+/* "NEW: RELEASE NN" shortcut — prominent CTA, top-left, that filters the globe
+   to the newest drop. Stays visible on mobile (where the REL filter is hidden).
+   Inactive: glowing outline (discoverable, gently pulsing). Active: solid fill. */
+.new-release-shortcut {
+  position: fixed;
+  top: 64px;
+  left: 20px;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  padding: 7px 13px;
+  border-radius: 2px;
+  cursor: pointer;
+  color: var(--color-hud);
+  background: rgba(8,12,20,.6);
+  border: 1px solid rgba(106,255,200,.6);
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+  transition: color .15s, background .15s, border-color .15s, box-shadow .15s;
+  animation: nrs-pulse 2.4s ease-in-out 5 forwards;
+}
+.new-release-shortcut .nrs-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--color-hud);
+  box-shadow: 0 0 8px var(--color-hud);
+  flex-shrink: 0;
+}
+.new-release-shortcut:hover,
+.new-release-shortcut:focus-visible {
+  background: rgba(106,255,200,.14);
+  border-color: var(--color-hud);
+  box-shadow: 0 0 18px rgba(106,255,200,.5);
+  animation: none;
+}
+.new-release-shortcut.active {
+  color: var(--color-bg);
+  background: var(--color-hud);
+  border-color: var(--color-hud);
+  animation: none;
+}
+.new-release-shortcut.active .nrs-dot {
+  background: var(--color-bg);
+  box-shadow: none;
+}
+@keyframes nrs-pulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(106,255,200,0); }
+  50%      { box-shadow: 0 0 18px rgba(106,255,200,.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-release-shortcut { animation: none; }
+}
+@media (max-width: 1024px) {
+  .new-release-shortcut { top: 70px; left: 14px; font-size: 9px; padding: 6px 11px; }
+}
+@media (max-width: 767px) {
+  /* below the full-width filterbar (which sits just under the 48px header) */
+  .new-release-shortcut {
+    top: 108px;
+    left: 6px;
+    font-size: 8.5px;
+    letter-spacing: .12em;
+    padding: 6px 10px;
+    gap: 5px;
+  }
+}
 .pin-rail-empty {
   padding: 24px 14px;
   font-size: 10px;

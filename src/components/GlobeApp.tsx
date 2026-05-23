@@ -386,6 +386,8 @@ export default function GlobeApp({ records }: Props) {
   // Distinct releases present + per-release counts — for the globe release filter
   const releaseChips = useMemo(() => releaseNumbers(records), [records]);
   const relCounts = useMemo(() => releaseCounts(records), [records]);
+  // The newest drop — the "NEW: RELEASE NN" shortcut filters straight to it.
+  const latestRel = releaseChips.length ? releaseChips[releaseChips.length - 1] : 1;
 
   // when the queue's active record changes, fly the globe to that location and
   // light its pin up (white beacon) so it's obvious which one you were moved to
@@ -550,6 +552,23 @@ export default function GlobeApp({ records }: Props) {
 
   return (
     <>
+      {/* "NEW: RELEASE NN" shortcut — a prominent main-page CTA that filters the
+          globe straight to the newest war.gov drop (dims the older pins, like the
+          REL filter). Unlike that terse top-right filter it stays visible on
+          mobile too. Shown only once a second drop exists. */}
+      {releaseChips.length > 1 && (
+        <button
+          type="button"
+          className={`new-release-shortcut${releaseFilter === latestRel ? " active" : ""}`}
+          onClick={() => setReleaseFilter((cur) => (cur === latestRel ? null : latestRel))}
+          aria-pressed={releaseFilter === latestRel}
+          title={`Filter the globe to the newest drop — Release ${pad2(latestRel)} (${relCounts[latestRel]} records)`}
+        >
+          <span className="nrs-dot" aria-hidden="true" />
+          NEW: RELEASE {pad2(latestRel)}
+        </button>
+      )}
+
       {/* Release filter — sits just under the TRACKING ticker (top-right). Lets
           a returning visitor focus the new drop: picking a release dims the
           pins of the other release(s) (dim, don't hide) so the chosen drop pops.
