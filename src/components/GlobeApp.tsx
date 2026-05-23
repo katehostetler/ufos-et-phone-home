@@ -380,8 +380,15 @@ export default function GlobeApp({ records }: Props) {
     return out;
   }, [records]);
 
-  // every pin pulses; the ring size carries the record-count signal
-  const rings = useMemo(() => points.filter((p) => p._ring), [points]);
+  // The release filter actually filters the globe: pins (and their rings) from
+  // the other drop(s) are removed, not just dimmed, so picking a release
+  // visibly narrows the map to that drop. `null` = show every release.
+  // Every pin pulses (a ring), so the visible rings track the visible pins.
+  const visiblePoints = useMemo(
+    () => (releaseFilter == null ? points : points.filter((p) => p._releases.has(releaseFilter))),
+    [points, releaseFilter],
+  );
+  const visibleRings = useMemo(() => visiblePoints.filter((p) => p._ring), [visiblePoints]);
 
   // Distinct releases present + per-release counts — for the globe release filter
   const releaseChips = useMemo(() => releaseNumbers(records), [records]);
@@ -506,12 +513,10 @@ export default function GlobeApp({ records }: Props) {
   // beacon highlight is reserved for the PinRail "you're being flown here" cue.)
   const customThreeObject = useCallback(
     (d: any) => {
-      const dim = releaseFilter != null && !(d._releases as Set<number> | undefined)?.has(releaseFilter);
       const m = makePushpin({
         color: COLORS[(d._pinType ?? d.mediaType) as MediaType],
         touch: isTouch,
         newAccent: !!d._hasNew,
-        dim,
       });
       // The visible pushpin must be invisible to the raycaster: clicks/hovers
       // belong to the transparent pointsData hit-cylinder under it. Otherwise the
@@ -525,7 +530,7 @@ export default function GlobeApp({ records }: Props) {
       pinMeshesRef.current.set(d.location.name, m);
       return m;
     },
-    [isTouch, releaseFilter],
+    [isTouch],
   );
   const customThreeObjectUpdate = useCallback((obj: any, d: any) => {
     if (!globeRef.current) return;
@@ -536,26 +541,20 @@ export default function GlobeApp({ records }: Props) {
     obj.lookAt(0, 0, 0);
     obj.rotateX(-Math.PI / 2);
   }, []);
-  // ring pulse coloured by the pin's type, fading out as it expands. When a
-  // release filter is active, the off-release rings fade to a faint grey.
-  const ringColor = useCallback(
-    (d: any) => {
-      const dim = releaseFilter != null && !(d._releases as Set<number> | undefined)?.has(releaseFilter);
-      if (dim) return (t: number) => `rgba(140,150,160, ${(1 - t) * 0.1})`;
-      const rgb =
-        d._pinType === "vid" ? "255,59,59" : d._pinType === "img" ? "90,215,255" : "181,108,255";
-      return (t: number) => `rgba(${rgb}, ${(1 - t) * 0.7})`;
-    },
-    [releaseFilter],
-  );
+  // ring pulse coloured by the pin's type, fading out as it expands
+  const ringColor = useCallback((d: any) => {
+    const rgb =
+      d._pinType === "vid" ? "255,59,59" : d._pinType === "img" ? "90,215,255" : "181,108,255";
+    return (t: number) => `rgba(${rgb}, ${(1 - t) * 0.7})`;
+  }, []);
   const ringMaxRadius = useCallback((d: any) => d._ringRadius ?? 3.5, []);
 
   return (
     <>
       {/* "NEW: RELEASE NN" shortcut — a prominent main-page CTA that filters the
-          globe straight to the newest war.gov drop (dims the older pins, like the
-          REL filter). Unlike that terse top-right filter it stays visible on
-          mobile too. Shown only once a second drop exists. */}
+          globe straight to the newest war.gov drop (hides the other drop's pins,
+          like the REL filter). Unlike that terse top-right filter it stays visible
+          on mobile too. Shown only once a second drop exists. */}
       {releaseChips.length > 1 && (
         <button
           type="button"
@@ -570,8 +569,8 @@ export default function GlobeApp({ records }: Props) {
       )}
 
       {/* Release filter — sits just under the TRACKING ticker (top-right). Lets
-          a returning visitor focus the new drop: picking a release dims the
-          pins of the other release(s) (dim, don't hide) so the chosen drop pops.
+          a returning visitor focus the new drop: picking a release filters the
+          globe to just that drop's pins (the other releases drop off the map).
           Hidden until more than one release is present. */}
       {releaseChips.length > 1 && (
         <div className="release-filter" role="group" aria-label="Filter the globe by war.gov release">
@@ -663,7 +662,7 @@ export default function GlobeApp({ records }: Props) {
              native hover/click) but render it transparent — the visible pin is
              the customLayer group below. The hit volume sits roughly where the
              bead is, so clicking the bead always registers. */
-          pointsData={points}
+          pointsData={visiblePoints}
           pointLat={pointLat}
           pointLng={pointLng}
           pointAltitude={pointAltitude}
@@ -679,10 +678,10 @@ export default function GlobeApp({ records }: Props) {
              colored bead). Built once with the right dimensions; the update
              function only positions and orients it so local +Y points radially
              outward from the surface. */
-          customLayerData={points}
+          customLayerData={visiblePoints}
           customThreeObject={customThreeObject}
           customThreeObjectUpdate={customThreeObjectUpdate}
-          ringsData={rings}
+          ringsData={visibleRings}
           ringLat={pointLat}
           ringLng={pointLng}
           ringColor={ringColor}

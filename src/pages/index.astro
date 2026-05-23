@@ -30,7 +30,7 @@ const featured = resolveFeatured(featuredRaw as any, all);
     <a href="/about" class="chip info-chip" title="About this archive" aria-label="About this archive"><span class="info-glyph">i</span><span class="info-text"> ABOUT</span></a>
 
     <footer class="dock">
-      <a href="/gallery" class="dock-label" title={`Browse the full archive (${all.length} records)`}>
+      <a href="/gallery" class="chip dock-gallery" title={`Browse the full archive (${all.length} records)`}>
         <span class="dl-icon">▦</span><span class="dl-text">BROWSE GALLERY</span>
       </a>
       <a href="/no-location" class="chip noloc active" title={`Browse the ${unmappedCount} records whose files give no location — they can't be pinned to the globe`}>
@@ -99,8 +99,7 @@ const featured = resolveFeatured(featuredRaw as any, all);
   /* Buttons float over a bright, busy globe — give their text a solid dark
      backing + shadow + a touch more weight so the labels stay legible. */
   :global(.filterbar) :global(.chip),
-  .dock :global(.chip),
-  .dock .dock-label {
+  .dock :global(.chip) {
     font-weight: 600;
     text-shadow: 0 1px 3px rgba(0,0,0,.92), 0 0 2px rgba(0,0,0,.85);
   }
@@ -132,25 +131,20 @@ const featured = resolveFeatured(featuredRaw as any, all);
     z-index: 7;
   }
   .dock .chip { text-decoration: none; padding: 7px 16px; }
-  /* "▦ BROWSE GALLERY" — a link to /gallery (the full unfiltered archive). */
-  .dock-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 9px;
-    letter-spacing: .18em;
-    line-height: 1;
-    white-space: nowrap;
+  /* "▦ BROWSE GALLERY" — a chip linking to /gallery (the full unfiltered
+     archive), boxed like the NO LOCATION / HALL OF FAME chips beside it. */
+  .chip.dock-gallery {
     color: var(--color-hud);
-    padding-right: 12px;
-    margin-right: 2px;
-    border-right: 1px solid rgba(106,255,200,.25);
+    border-color: rgba(106,255,200,.5);
+    background: rgba(106,255,200,.07);
     flex-shrink: 0;
-    text-decoration: none;
-    transition: text-shadow .15s;
   }
-  .dock-label .dl-icon { font-size: 19px; line-height: 1; }
-  .dock-label:hover { text-shadow: 0 0 10px var(--color-hud); }
+  .chip.dock-gallery:hover,
+  .chip.dock-gallery:focus-visible {
+    background: rgba(106,255,200,.16);
+    box-shadow: 0 0 12px rgba(106,255,200,.35);
+  }
+  .dock-gallery .dl-icon { font-size: 18px; line-height: 1; }
 
   /* Show the pointer/touch banner appropriate to the device. */
   .banner-touch { display: none; }
@@ -204,18 +198,19 @@ const featured = resolveFeatured(featuredRaw as any, all);
       bottom: 52px;
     }
 
-    /* Filterbar — raised up close under the DECLASSIFIED stamp so it isn't
-       sitting in the middle of the globe. The 4th chip ("LOCATION UNKNOWN") can
-       overflow a narrow phone, so it left-aligns and scrolls horizontally rather
-       than centring (which would clip both ends). */
+    /* Filterbar — centered, raised up close under the DECLASSIFIED stamp so it
+       isn't sitting in the middle of the globe. Now just three type chips, so it
+       fits centered; capped at the viewport width and scrolls if a tiny phone
+       can't fit all three. */
     :global(.filterbar) {
       top: 28px;
-      left: 6px;
-      right: 6px;
-      transform: none;
-      justify-content: flex-start;
-      gap: 4px;
-      padding: 4px 6px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      justify-content: center;
+      max-width: calc(100vw - 12px);
+      gap: 5px;
+      padding: 5px 8px;
       overflow-x: auto;
       overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
@@ -250,8 +245,7 @@ const featured = resolveFeatured(featuredRaw as any, all);
       font-size: 9.5px;
       letter-spacing: .08em;
     }
-    .dock-label { font-size: 9px; letter-spacing: .1em; padding-right: 8px; margin-right: 0; gap: 6px; }
-    .dock-label .dl-icon { font-size: 17px; }
+    .dock-gallery .dl-icon { font-size: 16px; }
 
     .banner-instr {
       bottom: 64px;
