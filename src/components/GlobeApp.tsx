@@ -551,11 +551,10 @@ export default function GlobeApp({ records }: Props) {
 
   return (
     <>
-      {/* "NEW: RELEASE NN" shortcut — a prominent main-page CTA that jumps to the
-          gallery pre-filtered to the newest war.gov drop (/gallery?release=N), so
-          you see ALL of the new records (every type, incl. the no-location ones —
-          not just the mappable pins the top-right REL filter dims). Stays visible
-          on mobile too. Shown only once a second drop exists. */}
+      {/* "NEW: RELEASE NN" shortcut — jumps to the gallery pre-filtered to the
+          newest war.gov drop (/gallery?release=N). CSS sits it on the filter row
+          (top-right of the filterbar) on desktop, and on its own centered line on
+          mobile. Shown only once a second drop exists. */}
       {releaseChips.length > 1 && (
         <a
           className="new-release-shortcut"
