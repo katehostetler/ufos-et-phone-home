@@ -81,9 +81,14 @@ const featured = resolveFeatured(featuredRaw as any, all);
   if (track) {
     const chips = Array.from(track.querySelectorAll<HTMLElement>(".chip"));
     const LIFT = 16, TILT = 8, MIN_SCALE = 0.84;
+    // The coverflow "arch" is a mobile space-saver — only run it ≤767px. On wider
+    // screens the dock is a plain flat bar (see the CSS), so skip the transforms
+    // and reset any a resize across the breakpoint may have left behind.
+    const coverflow = window.matchMedia("(max-width: 767px)");
     let raf = 0;
     const layout = () => {
       raf = 0;
+      if (!coverflow.matches) return;
       const r = track.getBoundingClientRect();
       const mid = r.left + r.width / 2;
       let focused: HTMLElement | null = null;
@@ -103,7 +108,7 @@ const featured = resolveFeatured(featuredRaw as any, all);
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(layout); };
     const recalc = () => {
-      if (!chips.length) return;
+      if (!chips.length || !coverflow.matches) return;
       const half = track.clientWidth / 2;
       track.style.paddingLeft = `${Math.max(8, half - chips[0].offsetWidth / 2)}px`;
       track.style.paddingRight = `${Math.max(8, half - chips[chips.length - 1].offsetWidth / 2)}px`;
@@ -111,11 +116,31 @@ const featured = resolveFeatured(featuredRaw as any, all);
       track.scrollLeft = m.offsetLeft + m.offsetWidth / 2 - half;
       layout();
     };
+    const reset = () => {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      track.style.paddingLeft = "";
+      track.style.paddingRight = "";
+      track.scrollLeft = 0;
+      for (const chip of chips) {
+        chip.style.transform = "";
+        chip.style.opacity = "";
+        chip.style.zIndex = "";
+        chip.classList.remove("is-focused");
+      }
+    };
+    const sync = () => {
+      if (coverflow.matches) {
+        recalc();
+        requestAnimationFrame(recalc);
+        document.fonts?.ready?.then(recalc);
+      } else {
+        reset();
+      }
+    };
     track.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", recalc);
-    recalc();
-    requestAnimationFrame(recalc);
-    document.fonts?.ready?.then(recalc);
+    window.addEventListener("resize", () => (coverflow.matches ? recalc() : reset()));
+    coverflow.addEventListener("change", sync);
+    sync();
   }
 </script>
 
@@ -316,5 +341,34 @@ const featured = resolveFeatured(featuredRaw as any, all);
       letter-spacing: .12em;
       white-space: nowrap;
     }
+  }
+
+  /* ---------- TABLET + DESKTOP (≥768px) ---------- */
+  /* The coverflow "arch" is a mobile-only space-saver. On wider screens the dock
+     is a plain flat bar with the chips centred — and the JS coverflow no-ops
+     above 767px, so no transforms are applied here. */
+  @media (min-width: 768px) {
+    .dock {
+      height: 56px;
+      background: rgba(4,6,11,.72);
+      border-top: 1px solid var(--color-line);
+      backdrop-filter: blur(8px);
+      overflow: visible;
+      pointer-events: auto;
+    }
+    .dock-scroll {
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 0;
+      overflow: visible;
+      scroll-snap-type: none;
+    }
+    .dock .chip {
+      scroll-snap-align: none;
+      transform: none;
+      opacity: 1;
+    }
+    .dock .chip.is-focused { box-shadow: none; }
   }
 </style>

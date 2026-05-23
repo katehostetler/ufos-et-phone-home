@@ -132,7 +132,7 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
   // A card is shown only when it matches BOTH active keys. The type choice is
   // mirrored in the URL hash (#video / #photo / #document) so it's shareable /
   // survives back-nav. No-ops on pages that render neither set of buttons.
-  import { HASH_FOR_TYPE, TYPE_FOR_HASH, type FilterKey } from "@/lib/galleryFilter";
+  import { HASH_FOR_TYPE, TYPE_FOR_HASH, resolveInitialRelease, type FilterKey } from "@/lib/galleryFilter";
 
   const bar = document.querySelector<HTMLElement>(".gallery-filter");
   if (bar) {
@@ -181,6 +181,11 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
 
     const fromHash = TYPE_FOR_HASH[location.hash.replace(/^#/, "")];
     if (fromHash) activeType = fromHash;
+    // The globe's "NEW: RELEASE NN" shortcut links here as /gallery?release=N —
+    // start filtered to that release if it exists on this page.
+    const available = [...releaseChips].map((c) => Number(c.dataset.releaseFilter));
+    const relParam = new URLSearchParams(location.search).get("release");
+    activeRelease = String(resolveInitialRelease(relParam, available));
     if (typeChips.length || releaseChips.length) apply(false);
   }
 </script>
@@ -264,5 +269,18 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
     .gf-chip { font-size: 11px; padding: 6px 11px; letter-spacing: 0.06em; gap: 6px; }
     .gf-swatch { width: 6px; height: 6px; }
     .gf-new-tag { font-size: 8px; margin-left: 5px; }
+  }
+
+  /* ≥768px (tablet + desktop): there's plenty of width, so lay the three groups
+     out on a single line (ALL · the file types · the releases) instead of the
+     stacked mobile rows. The stacking is a mobile space-saver only. */
+  @media (min-width: 768px) {
+    .gallery-filter {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: 16px;
+      row-gap: 8px;
+    }
   }
 </style>
