@@ -551,21 +551,19 @@ export default function GlobeApp({ records }: Props) {
 
   return (
     <>
-      {/* "NEW: RELEASE NN" shortcut — a prominent main-page CTA that filters the
-          globe straight to the newest war.gov drop (hides the other drop's pins,
-          like the REL filter). Unlike that terse top-right filter it stays visible
-          on mobile too. Shown only once a second drop exists. */}
+      {/* "NEW: RELEASE NN" shortcut — jumps to the gallery pre-filtered to the
+          newest war.gov drop (/gallery?release=N). CSS sits it on the filter row
+          (top-right of the filterbar) on desktop, and on its own centered line on
+          mobile. Shown only once a second drop exists. */}
       {releaseChips.length > 1 && (
-        <button
-          type="button"
-          className={`new-release-shortcut${releaseFilter === latestRel ? " active" : ""}`}
-          onClick={() => setReleaseFilter((cur) => (cur === latestRel ? null : latestRel))}
-          aria-pressed={releaseFilter === latestRel}
-          title={`Filter the globe to the newest drop — Release ${pad2(latestRel)} (${relCounts[latestRel]} records)`}
+        <a
+          className="new-release-shortcut"
+          href={`/gallery?release=${latestRel}`}
+          title={`See the newest drop — all ${relCounts[latestRel]} Release ${pad2(latestRel)} records in the gallery`}
         >
           <span className="nrs-dot" aria-hidden="true" />
           NEW: RELEASE {pad2(latestRel)}
-        </button>
+        </a>
       )}
 
       {/* Release filter — sits just under the TRACKING ticker (top-right). Lets

@@ -93,3 +93,18 @@ export function releaseFilterChips(counts: Record<number, number>): ReleaseChip[
     isLatest: n === latest,
   }));
 }
+
+/**
+ * Resolve which release the gallery should start filtered to, from the
+ * `?release=` URL param (set by the globe's "NEW: RELEASE NN" shortcut). Returns
+ * "all" unless the param names a release ordinal that actually exists on the
+ * page — so a stale/garbage param just shows everything rather than an empty grid.
+ */
+export function resolveInitialRelease(
+  param: string | null,
+  availableReleases: number[],
+): ReleaseKey {
+  if (param == null || param === "") return "all";
+  const n = Number(param);
+  return Number.isInteger(n) && availableReleases.includes(n) ? n : "all";
+}

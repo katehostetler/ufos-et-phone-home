@@ -741,14 +741,15 @@ body::after {
   border: 1px solid rgba(106,255,200,.28);
   white-space: nowrap;
 }
-/* Release filter — sits just under the TRACKING ticker (top-right). Picking a
-   release dims the other drop's pins so a returning visitor can focus the new
-   stuff. Hidden until there's more than one release. */
+/* Release filter (ALL / REL 01 / REL 02) — removed from the globe. The newest
+   drop is reached via the "NEW: RELEASE NN" shortcut (→ the filtered gallery),
+   so the terse corner buttons were redundant clutter; only TRACKING stays in the
+   right corner. Kept in the DOM but hidden at every width. */
 .release-filter {
+  display: none;
   position: fixed;
   right: 28px;
   top: 150px;
-  display: flex;
   gap: 6px;
   z-index: 6;
 }
@@ -773,7 +774,6 @@ body::after {
   font-weight: 700;
 }
 @media (max-width: 1024px) {
-  .release-filter { right: 16px; top: 128px; }
   .rel-btn { font-size: 10px; padding: 5px 9px; }
 }
 @media (max-width: 767px) {
@@ -785,10 +785,13 @@ body::after {
    to the newest drop. Stays visible on mobile (where the REL filter is hidden).
    Inactive: glowing outline (discoverable, gently pulsing). Active: solid fill. */
 .new-release-shortcut {
-  position: fixed;
-  top: 126px;            /* centered, with breathing room below the top filterbar */
-  left: 50%;
-  transform: translateX(-50%);
+  /* Desktop: on the top filter row, just to the right of the centered filterbar
+     (the +240px offset clears the ~455px-wide filterbar). `absolute` so it shares
+     the filterbar's coordinate space (both live inside .globe-page). Mobile: its
+     own centered line over the globe (see the ≤767px block). */
+  position: absolute;
+  top: 12px;
+  left: calc(50% + 240px);
   z-index: 7;
   display: inline-flex;
   align-items: center;
@@ -798,9 +801,10 @@ body::after {
   font-weight: 700;
   letter-spacing: .16em;
   text-transform: uppercase;
-  padding: 8px 14px;
+  padding: 6px 12px;
   border-radius: 2px;
   cursor: pointer;
+  text-decoration: none;
   color: var(--color-hud);
   background: rgba(8,12,20,.6);
   border: 1px solid rgba(106,255,200,.6);
@@ -809,29 +813,19 @@ body::after {
   transition: color .15s, background .15s, border-color .15s, box-shadow .15s;
   animation: nrs-pulse 2.4s ease-in-out 5 forwards;
 }
+.new-release-shortcut:hover,
+.new-release-shortcut:focus-visible {
+  background: rgba(106,255,200,.14);
+  border-color: var(--color-hud);
+  box-shadow: 0 0 14px rgba(106,255,200,.45);
+  animation: none;
+}
 .new-release-shortcut .nrs-dot {
   width: 7px; height: 7px;
   border-radius: 50%;
   background: var(--color-hud);
   box-shadow: 0 0 8px var(--color-hud);
   flex-shrink: 0;
-}
-.new-release-shortcut:hover,
-.new-release-shortcut:focus-visible {
-  background: rgba(106,255,200,.14);
-  border-color: var(--color-hud);
-  box-shadow: 0 0 18px rgba(106,255,200,.5);
-  animation: none;
-}
-.new-release-shortcut.active {
-  color: var(--color-bg);
-  background: var(--color-hud);
-  border-color: var(--color-hud);
-  animation: none;
-}
-.new-release-shortcut.active .nrs-dot {
-  background: var(--color-bg);
-  box-shadow: none;
 }
 @keyframes nrs-pulse {
   0%, 100% { box-shadow: 0 0 0 rgba(106,255,200,0); }
@@ -841,12 +835,20 @@ body::after {
   .new-release-shortcut { animation: none; }
 }
 @media (max-width: 1024px) {
-  .new-release-shortcut { top: 176px; font-size: 11px; padding: 7px 12px; }
+  /* tablet: still on the filter row (filterbar sits a bit lower here) */
+  .new-release-shortcut { top: 64px; left: calc(50% + 235px); font-size: 11px; padding: 6px 10px; }
 }
 @media (max-width: 767px) {
-  /* centered, with breathing room below the filterbar (under the 48px header) */
+  /* mobile: lift it out of the filter row onto its own centered line over the
+     globe (the #29 placement), with a solid-ish dark backing so it reads there */
   .new-release-shortcut {
+    position: fixed;
     top: 112px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 7;
+    background: rgba(8,12,20,.6);
+    backdrop-filter: blur(6px);
     font-size: 11px;
     letter-spacing: .1em;
     padding: 7px 12px;

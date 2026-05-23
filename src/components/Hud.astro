@@ -37,17 +37,16 @@ import meta from "@/data/meta.json";
     text-decoration: none;
     white-space: nowrap;
   }
-  /* "UFOS" glows HUD green; "/ ET PHONE HOME" glows purple and is sized up a
-     step larger as the emphasised half of the wordmark. They share font-family,
-     weight and letter-spacing; only the font-size differs (see media queries). */
+  /* "UFOS" glows HUD green; "/ ET PHONE HOME" glows purple. Both halves are the
+     same size (UFOS matches ET PHONE HOME) — they share font-family, weight,
+     size and letter-spacing throughout. */
   .logo,
   .logo-sub {
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 18px;
+    font-size: 25px;
     letter-spacing: .24em;
   }
-  .logo-sub { font-size: 25px; }
   .logo {
     color: #b8ffe0;
     text-shadow:
@@ -140,8 +139,7 @@ import meta from "@/data/meta.json";
     }
     .brand { gap: 5px; flex-shrink: 1; min-width: 0; }
     .logo,
-    .logo-sub { font-size: 12.5px; letter-spacing: .14em; }
-    .logo-sub { font-size: 15px; }
+    .logo-sub { font-size: 15px; letter-spacing: .14em; }
     .nav-label { display: none; }
     .hud-right { gap: 8px; }
     .stamp {
@@ -163,11 +161,10 @@ import meta from "@/data/meta.json";
     }
   }
 
-  /* Very small mobile — tighten the title's letter-spacing (keeping both halves
-     the same size) and shrink the stamp so the full "UFOS / ET PHONE HOME" fits */
+  /* Very small mobile — tighten the title's letter-spacing (both halves stay the
+     same size) and shrink the stamp so the full "UFOS / ET PHONE HOME" fits */
   @media (max-width: 400px) {
     .logo,
-    .logo-sub { font-size: 12px; letter-spacing: .08em; }
     .logo-sub { font-size: 14px; letter-spacing: .04em; }
     .brand { gap: 4px; }
     .stamp { font-size: 6.5px; padding: 2px 4px; }
