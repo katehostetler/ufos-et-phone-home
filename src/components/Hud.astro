@@ -1,11 +1,7 @@
 ---
 // (no props — record count lives in the Ticker on the right side of the globe)
-import records from "@/data/records.json";
-import { releaseStampLabel, formatPulledAt } from "@/lib/releases";
+import { formatPulledAt } from "@/lib/releases";
 import meta from "@/data/meta.json";
-// "RELEASE_01" while a single drop is loaded; "RELEASES 01–02" once the second
-// drop is built in — derived from the data so it never goes stale.
-const stamp = releaseStampLabel(records as { release: number }[]);
 ---
 
 <header class="top">
@@ -15,7 +11,7 @@ const stamp = releaseStampLabel(records as { release: number }[]);
   </a>
   <div class="hud-right">
     <span class="data-stamp" title="When the war.gov data was last pulled">DATA · {formatPulledAt(meta.dataPulledAt)}</span>
-    <span class="stamp">DECLASSIFIED · {stamp}</span>
+    <span class="stamp">DECLASSIFIED</span>
   </div>
 </header>
 
@@ -26,8 +22,9 @@ const stamp = releaseStampLabel(records as { release: number }[]);
     height: 56px;
     display: flex;
     align-items: center;
-    /* extra right padding so the DECLASSIFIED stamp clears the top-right corner bracket */
-    padding: 0 52px 0 34px;
+    /* right padding sits the DECLASSIFIED stamp tight into the corner while just
+       clearing the top-right corner bracket */
+    padding: 0 44px 0 34px;
     background: linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 100%);
     border-bottom: 1px solid var(--color-line);
     gap: 18px;
@@ -37,18 +34,21 @@ const stamp = releaseStampLabel(records as { release: number }[]);
   .brand {
     display: flex;
     align-items: baseline;
+    flex-wrap: nowrap;
     gap: 10px;
     text-decoration: none;
   }
   /* "UFOS" and "/ ET PHONE HOME" are the same size — UFOS glows HUD green,
      ET PHONE HOME glows purple. (Keep their font-size + letter-spacing in lock-
-     step in the media queries below so they always match.) */
+     step in the media queries below so they always match.) `nowrap` keeps
+     "ET PHONE HOME" from breaking onto a second line on narrow phones. */
   .logo,
   .logo-sub {
     font-family: var(--font-display);
     font-weight: 900;
     font-size: 18px;
     letter-spacing: .24em;
+    white-space: nowrap;
   }
   .logo {
     color: #b8ffe0;

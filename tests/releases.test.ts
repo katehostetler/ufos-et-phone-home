@@ -60,10 +60,9 @@ describe("releaseFilterChips", () => {
     expect(releaseFilterChips({ 1: 161 })).toEqual([]);
   });
 
-  it("builds ALL + one chip per release, marking only the latest as NEW", () => {
+  it("builds one chip per release (no 'ALL RELEASES' chip), marking only the latest as NEW", () => {
     const chips = releaseFilterChips({ 1: 161, 2: 24 });
-    expect(chips.map((c) => c.key)).toEqual(["all", 1, 2]);
-    expect(chips.find((c) => c.key === "all")).toMatchObject({ count: 185, active: true });
+    expect(chips.map((c) => c.key)).toEqual([1, 2]); // no "all" chip — it duplicated the type ALL
     expect(chips.find((c) => c.key === 1)).toMatchObject({ label: "RELEASE 01", count: 161, isLatest: false });
     expect(chips.find((c) => c.key === 2)).toMatchObject({ label: "RELEASE 02", count: 24, isLatest: true });
   });

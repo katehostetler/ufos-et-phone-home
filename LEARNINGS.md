@@ -4,6 +4,14 @@ Running log of bugs, mistakes, and gotchas — and the reusable rule to take awa
 
 ---
 
+## 2026-05-22 — Two `astro dev` servers at once → stale Vite optimize cache → 504s → page "can't click anything"
+
+**What went wrong:** On `/gallery` (and other gallery pages) clicking a card stopped opening the record modal — the page looked dead. No code regression: dispatching the `record-modal-open` event manually opened the modal fine, so the React island + delegation were intact. The console showed `504 (Outdated Optimize Dep)` for `node_modules/.vite/deps/pdfjs-dist.js` and `Failed to fetch dynamically imported module: PdfViewer.tsx`. Root cause: **two `astro dev` processes were running at once** (one left over from a previous session), both sharing `node_modules/.vite`. Their dep-optimization runs clobbered each other, so the browser kept requesting an optimized-deps hash the server no longer had → 504 → the chunk that fails to load takes interactivity down with it.
+
+**Fix:** kill *all* `astro dev` processes (`pkill -f "astro dev"`), `rm -rf node_modules/.vite`, start a single fresh dev server, hard-reload. (The dev server also moved ports 4323 → 4321 once the stale instances were gone, since the ports freed up.)
+
+**Rules to always follow:** (1) Never leave more than one `astro dev` (or any Vite dev) server running against the same repo — they fight over `node_modules/.vite` and produce phantom `504 Outdated Optimize Dep` failures that look like app bugs. Check `pgrep -fl "astro dev"` before starting one. (2) When a dev page "won't click / won't hydrate" but the build is green and dispatching the underlying event works, suspect the **dev server / Vite dep cache**, not the code — check the console for `504 Outdated Optimize Dep` / `Failed to fetch dynamically imported module` and restart clean. (3) Confirm which port the *current* server is on; old screenshots/tabs may point at a dead port.
+
 ## 2026-05-10 — react-globe.gl: a visible `customLayerData` marker silently eats clicks meant for its `pointsData` hit-target
 
 **What went wrong:** Pin clicks "sometimes" did nothing. The globe uses a transparent `pointsData` cylinder as each pin's clickable hit-volume (`onPointClick`), with the *visible* pin drawn separately as a `customLayerData` `THREE.Group` (needle + bead). Two bugs:
@@ -61,3 +69,13 @@ Running log of bugs, mistakes, and gotchas — and the reusable rule to take awa
 **Fix:** Serve the dataset from a prerendered `/records.json` endpoint (`src/pages/records.json.ts`) and **fetch it at runtime** — `GlobeAppLoader` wraps the unchanged `GlobeApp`; `GalleryModalRoot` fetches too. Pages dropped to 15–221 KB. Also dropped `build-records.mjs` (which makes live DVIDS/war.gov network calls) from `npm run build` so deploys are deterministic and never depend on the network.
 
 **Rules to always follow:** (1) Don't inline a large dataset into every page via Astro island props (`client:load`/`client:only` serialize props into the HTML) — fetch it from a static JSON endpoint at runtime; very large HTML pages 500 on Cloudflare's edge even when they build fine and serve fine locally. (2) A green build + 200 on `wrangler pages dev` + 200 on older deploys, but 500 on the new edge deploy = a *content/size-on-the-edge* problem, not code — bisect with deployment-specific `*.pages.dev` URLs. (3) Production builds must not depend on flaky external network — commit the generated data and have the deploy build use it as-is.
+
+## 2026-05-22 — One missing `}` in a runtime-injected `<style>` silently un-styled the whole mobile bottom sheet (CSS nesting swallowed it)
+
+**What went wrong:** The mobile RecordModal bottom sheet looked broken — the title, the VIDEO/NEW badges, and the "↑ SWIPE UP FOR THE FULL REPORT" prompt all rendered as giant unstyled 16px monospace, crammed together. Cause: in `RecordModal.tsx`'s injected `<style>{`…`}</style>` block, the `.new-chip` rule was **missing its closing `}`** (right after its `box-shadow`). Because modern browsers support **native CSS nesting**, the parser treated every following rule — `.modal-blurb`, `.modal-actions`, `.action`, `.modal-nav`, **and the entire `@media (max-width: 767px)` block** with all the `.modal--sheet` / `.sheet-title` / `.sheet-sub` / `.sheet-readmore` styles — as **nested inside `.new-chip`** (e.g. `.new-chip .sheet-title`). None of those selectors ever match a real element, so the styles silently never applied — on **desktop too** (the modal body), not just mobile. The build stayed green and tests passed because this CSS is a raw template string injected at runtime — Astro/Vite never parse or lint it, and no test asserted it was well-formed.
+
+**How it was diagnosed:** Playwright + `getComputedStyle` — `.modal--sheet` showed `position: static` (should be `absolute`), `.sheet-title` was 16px mono with `line-clamp: none`. Counting `{` vs `}` in the injected `<style>` text gave a brace balance of **+1**.
+
+**Fix:** Add the one missing `}`. Guarded by `tests/recordModalCss.test.ts`, which extracts the `<style>{`…`}</style>` template and asserts its braces are balanced.
+
+**Rules to always follow:** (1) Treat a missing `}` as potentially *invisible*, not a parse error — with CSS nesting, an unclosed rule turns every subsequent rule into a non-matching descendant instead of erroring, so styles just vanish with no console warning. (2) Raw CSS injected as a JS/template string (React `<style>{`…`}</style>`, `dangerouslySetInnerHTML`, etc.) gets **zero build-time linting** — add a cheap test that brace-counts it. (3) After any edit to a component's inline `<style>`, verify the affected element's *computed* styles in a browser (Playwright `getComputedStyle`), not just that "it builds."

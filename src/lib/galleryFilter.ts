@@ -78,21 +78,35 @@ export interface ReleaseChip {
  * stays invisible until there's actually a second drop (no dead "RELEASE 01"
  * chip on a single-release archive).
  */
+/**
+ * Resolve which release the gallery should start filtered to, from the
+ * `?release=` URL param (set by the homepage "NEW RELEASE" shortcut). Returns
+ * "all" unless the param names a release ordinal that actually exists on the
+ * page — so a stale/garbage param just shows everything rather than an empty grid.
+ */
+export function resolveInitialRelease(
+  param: string | null,
+  availableReleases: number[],
+): ReleaseKey {
+  if (param == null || param === "") return "all";
+  const n = Number(param);
+  return Number.isInteger(n) && availableReleases.includes(n) ? n : "all";
+}
+
 export function releaseFilterChips(counts: Record<number, number>): ReleaseChip[] {
   const releases = Object.keys(counts)
     .map(Number)
     .sort((a, b) => a - b);
   if (releases.length <= 1) return [];
   const latest = releases[releases.length - 1];
-  const total = releases.reduce((s, n) => s + counts[n], 0);
-  return [
-    { key: "all", label: "ALL RELEASES", count: total, active: true, isLatest: false },
-    ...releases.map((n) => ({
-      key: n,
-      label: `RELEASE ${pad2(n)}`,
-      count: counts[n],
-      active: false,
-      isLatest: n === latest,
-    })),
-  ];
+  // No "ALL RELEASES" chip — it duplicated the type-filter's "ALL". With none of
+  // the per-release chips active, every release shows; clicking an active release
+  // chip toggles back to that all-releases state (see GalleryFilter.astro).
+  return releases.map((n) => ({
+    key: n,
+    label: `RELEASE ${pad2(n)}`,
+    count: counts[n],
+    active: false,
+    isLatest: n === latest,
+  }));
 }

@@ -31,24 +31,22 @@ const featured = resolveFeatured(featuredRaw as any, all);
 
     <HallOfFameOverlay client:only="react" featured={featured} />
 
-    <!-- ★ HALL OF FAME chip — bottom-left, above the dock -->
-    <button type="button" class="chip hof-chip" data-open="hall-of-fame" title="The wildest files in the release"><span class="hof-star">★</span> HALL OF FAME</button>
-
     <!-- ⓘ ABOUT chip — bottom-right corner (icon-only on mobile) -->
     <a href="/about" class="chip info-chip" title="About this archive" aria-label="About this archive"><span class="info-glyph">i</span><span class="info-text"> ABOUT</span></a>
 
+    <!-- Bottom bar — one straight row of text links (no per-type icon chips). Each
+         keeps its own accent colour: gallery = HUD green, Hall of Fame = purple,
+         Location Unknown = amber. HALL OF FAME opens the overlay (handled by the
+         click delegation below); the other two are plain links. -->
     <footer class="dock">
-      <a href="/gallery" class="dock-label" title={`Browse the full archive (${all.length} records)`}>
-        <span class="dl-icon">▦</span><span class="dl-text">BROWSE GALLERY</span>
+      <a href="/gallery" class="dock-link dl-gallery" title={`Browse the full archive (${all.length} records)`}>
+        <span class="dl-glyph">▦</span> BROWSE GALLERY
       </a>
-      <a href="/videos" data-queue="vid" class="chip vid active chip-icon" title={`Browse all ${counts.vid} videos`} aria-label={`Browse all ${counts.vid} videos`}>
-        <span class="chip-glyph">▶</span>
-      </a>
-      <a href="/photos" data-queue="img" class="chip img active chip-icon" title={`Browse all ${counts.img} photos`} aria-label={`Browse all ${counts.img} photos`}>
-        <span class="chip-glyph">⊡</span>
-      </a>
-      <a href="/files" data-queue="pdf" class="chip pdf active chip-icon" title={`Browse all ${counts.pdf} documents`} aria-label={`Browse all ${counts.pdf} documents`}>
-        <span class="chip-glyph">▤</span>
+      <button type="button" class="dock-link dl-hof" data-open="hall-of-fame" title="The wildest files in the release">
+        <span class="dl-glyph">★</span> HALL OF FAME
+      </button>
+      <a href="/no-location" class="dock-link dl-noloc" title={`Browse the ${counts.unmapped} records whose files give no location — they can't be pinned to the globe`}>
+        <span class="dl-glyph">◆</span> LOCATION UNKNOWN
       </a>
     </footer>
 
@@ -58,23 +56,11 @@ const featured = resolveFeatured(featuredRaw as any, all);
 </Base>
 
 <script>
-  // On the homepage, dock chips open the in-place queue browser instead of
-  // navigating away. They still degrade to the gallery page if JS is off.
+  // The bottom-bar "HALL OF FAME" button opens the overlay instead of navigating.
   document.addEventListener("click", (e) => {
     const target = e.target as HTMLElement | null;
 
-    // Queue chips (dock)
-    const queueTrigger = target?.closest?.("[data-queue]") as HTMLElement | null;
-    if (queueTrigger) {
-      const type = queueTrigger.dataset.queue;
-      if (type) {
-        e.preventDefault();
-        window.dispatchEvent(new CustomEvent("open-queue", { detail: type }));
-      }
-      return;
-    }
-
-    // Hall of Fame chip
+    // Hall of Fame launcher (bottom bar)
     const hofTrigger = target?.closest?.("[data-open='hall-of-fame']") as HTMLElement | null;
     if (hofTrigger) {
       e.preventDefault();
@@ -106,6 +92,11 @@ const featured = resolveFeatured(featuredRaw as any, all);
     border-radius: 2px;
   }
 
+  /* "NEW RELEASE" shortcut — mobile-only; positioned under the filterbar in the
+     mobile media query below. Hidden on desktop/tablet, which already carry the
+     top-right REL filter and the gallery release chips. */
+  :global(.new-release-cta) { display: none; }
+
   :global(.globe-stage) {
     position: absolute; inset: 0;
     z-index: 1;
@@ -118,7 +109,7 @@ const featured = resolveFeatured(featuredRaw as any, all);
     filter: brightness(1.0) contrast(1.06) saturate(0.9);
   }
 
-  /* dock at bottom — opens the in-place gallery/queue browser */
+  /* dock at bottom — one straight row of text links across the screen */
   .dock {
     position: fixed;
     left: 0; right: 0; bottom: 0;
@@ -126,32 +117,39 @@ const featured = resolveFeatured(featuredRaw as any, all);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 30px;
     background: rgba(0,0,0,.5);
     border-top: 1px solid var(--color-line);
     backdrop-filter: blur(8px);
     z-index: 7;
   }
-  .dock .chip { text-decoration: none; padding: 7px 16px; }
-  /* "▦ BROWSE GALLERY" — a link to /gallery (the full unfiltered archive). */
-  .dock-label {
+  /* Each bottom-bar link is a bordered pill — same button look + font size as the
+     top filter chips. Colour per item: gallery = HUD green, Hall of Fame = purple,
+     Location Unknown = amber. */
+  .dock-link {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 9px;
-    letter-spacing: .18em;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
     line-height: 1;
     white-space: nowrap;
-    color: var(--color-hud);
-    padding-right: 12px;
-    margin-right: 2px;
-    border-right: 1px solid rgba(106,255,200,.25);
-    flex-shrink: 0;
     text-decoration: none;
-    transition: text-shadow .15s;
+    border: 1px solid;
+    border-radius: 2px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, box-shadow .15s;
   }
-  .dock-label .dl-icon { font-size: 19px; line-height: 1; }
-  .dock-label:hover { text-shadow: 0 0 10px var(--color-hud); }
+  .dock-link .dl-glyph { font-size: 15px; line-height: 1; }
+  .dl-gallery { color: var(--color-hud);   border-color: rgba(106,255,200,.5); background: rgba(106,255,200,.08); }
+  .dl-hof     { color: var(--color-hof);   border-color: rgba(199,148,255,.5); background: rgba(168,99,255,.10); }
+  .dl-noloc   { color: var(--color-noloc); border-color: rgba(245,200,75,.5);  background: rgba(245,200,75,.08); }
+  .dl-gallery:hover { border-color: var(--color-hud); box-shadow: 0 0 12px rgba(106,255,200,.3); }
+  .dl-hof:hover     { border-color: var(--color-hof); box-shadow: 0 0 12px rgba(199,148,255,.3); }
+  .dl-noloc:hover   { border-color: var(--color-noloc); box-shadow: 0 0 12px rgba(245,200,75,.3); }
 
   /* Show the pointer/touch banner appropriate to the device. */
   .banner-touch { display: none; }
@@ -206,17 +204,19 @@ const featured = resolveFeatured(featuredRaw as any, all);
     }
 
     /* Filterbar — raised up close under the DECLASSIFIED stamp so it isn't
-       sitting in the middle of the globe. The 4th chip ("LOCATION UNKNOWN") can
-       overflow a narrow phone, so it left-aligns and scrolls horizontally rather
-       than centring (which would clip both ends). */
+       sitting in the middle of the globe. With only the three type chips it
+       centres and the box hugs its contents (no more horizontal scroll — that was
+       only needed when the 4th "LOCATION UNKNOWN" chip overflowed; it now lives
+       above HALL OF FAME). max-width + overflow stay as a safety net for tiny screens. */
     :global(.filterbar) {
       top: 28px;
-      left: 6px;
-      right: 6px;
-      transform: none;
-      justify-content: flex-start;
-      gap: 4px;
-      padding: 4px 6px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      justify-content: center;
+      max-width: calc(100vw - 12px);
+      gap: 6px;
+      padding: 5px 9px;
       overflow-x: auto;
       overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
@@ -226,18 +226,56 @@ const featured = resolveFeatured(featuredRaw as any, all);
     :global(.filterbar)::-webkit-scrollbar { display: none; }
     :global(.filterbar) .chip {
       flex: 0 0 auto;
-      padding: 4px 6px;
-      font-size: 8px;
-      letter-spacing: .03em;
-      gap: 4px;
+      padding: 4px 8px;
+      font-size: 8.5px;
+      letter-spacing: .04em;
+      gap: 5px;
     }
     :global(.filterbar) .chip .swatch { width: 5px; height: 5px; }
-    /* Dock — sized so the LOCATION UNKNOWN chip fits without horizontal scroll */
+
+    /* "NEW: RELEASE 0N" shortcut — centered just under the filterbar so a phone
+       visitor can jump straight to the newest drop. A glassy HUD-green pill
+       (matches an "active" chip) with a short discovery pulse. */
+    :global(.new-release-cta) {
+      position: absolute;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 13px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--color-hud);
+      background: rgba(106,255,200,.14);
+      border: 1px solid rgba(106,255,200,.6);
+      border-radius: 2px;
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+      box-shadow: 0 0 12px rgba(106,255,200,.28);
+      animation: nr-pulse 2.4s ease-in-out 4;
+    }
+    :global(.new-release-cta):active { background: rgba(106,255,200,.24); }
+    :global(.new-release-cta) .nr-new { color: #b8ffe0; }
+    @keyframes nr-pulse {
+      0%, 100% { box-shadow: 0 0 0 rgba(106,255,200,0); }
+      50%      { box-shadow: 0 0 16px rgba(106,255,200,.55); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      :global(.new-release-cta) { animation: none; }
+    }
+    /* Dock — three bordered pills sized to fit a phone width on one line. */
     .dock {
       height: 52px;
-      gap: 5px;
+      gap: 9px;
       justify-content: center;
-      padding: 0 6px;
+      padding: 0 5px;
       overflow-x: auto;
       overflow-y: hidden;
       -webkit-overflow-scrolling: touch;
@@ -245,16 +283,14 @@ const featured = resolveFeatured(featuredRaw as any, all);
       white-space: nowrap;
     }
     .dock::-webkit-scrollbar { display: none; }
-    .dock .chip {
+    .dock-link {
       flex: 0 0 auto;
-      padding: 6px 8px;
+      gap: 4px;
+      padding: 4px 7px;
       font-size: 8.5px;
-      letter-spacing: .08em;
+      letter-spacing: .03em;
     }
-    .dock .chip-icon { padding: 4px 9px; }
-    .dock .chip-icon .chip-glyph { font-size: 18px; }
-    .dock-label { font-size: 8px; letter-spacing: .1em; padding-right: 8px; margin-right: 0; gap: 6px; }
-    .dock-label .dl-icon { font-size: 17px; }
+    .dock-link .dl-glyph { font-size: 11px; }
 
     .banner-instr {
       bottom: 64px;

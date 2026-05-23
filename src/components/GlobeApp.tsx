@@ -386,6 +386,7 @@ export default function GlobeApp({ records }: Props) {
   // Distinct releases present + per-release counts — for the globe release filter
   const releaseChips = useMemo(() => releaseNumbers(records), [records]);
   const relCounts = useMemo(() => releaseCounts(records), [records]);
+  const latestRel = releaseChips.length ? releaseChips[releaseChips.length - 1] : 1;
 
   // when the queue's active record changes, fly the globe to that location and
   // light its pin up (white beacon) so it's obvious which one you were moved to
@@ -578,12 +579,11 @@ export default function GlobeApp({ records }: Props) {
         </div>
       )}
 
-      {/* Type chips — open the slim PinRail browser for that media type. These
-          count records that HAVE a mappable location (so vid+img+pdf here sums to
-          114, not 161); the trailing "LOCATION UNKNOWN" chip carries the other 47
-          (records the files give no location for) and links to the /no-location
-          page. 114 + 47 = 161. (No "BROWSE PINS" label — the coloured chips read
-          as a pin browser on their own.) */}
+      {/* Type chips — open the slim PinRail browser for that media type. They
+          count records that HAVE a mappable location. (The records with no
+          location can't be pinned to the globe; the "LOCATION UNKNOWN" chip that
+          links to them lives bottom-left, above HALL OF FAME — see index.astro.)
+          No "BROWSE PINS" label — the coloured chips read as a pin browser. */}
       <div className="filterbar">
         {(["vid", "img", "pdf"] as MediaType[]).map((t) => {
           const labels = { vid: "VIDEO", img: "PHOTO", pdf: "DOCUMENT" } as const;
@@ -612,23 +612,23 @@ export default function GlobeApp({ records }: Props) {
             </span>
           );
         })}
-        {(() => {
-          const noLocCount = records.filter((r) => !r.hasLocation).length;
-          return (
-            <a
-              href="/no-location"
-              className="chip noloc active"
-              title={`Browse the ${noLocCount} records whose files give no location — they can't be pinned to the globe`}
-            >
-              <span className="swatch"></span>
-              <span className="noloc-full">LOCATION UNKNOWN</span>
-              <span className="noloc-short">NO LOCATION</span>
-              {" · "}
-              {noLocCount}
-            </a>
-          );
-        })()}
       </div>
+
+      {/* Mobile-only shortcut to the newest war.gov drop — sits right under the
+          filterbar on the globe view (desktop already has the REL filter top-
+          right + the gallery release chips). Links straight to the gallery,
+          pre-filtered to the latest release, so a phone visitor can jump to all
+          of the new records (videos + photos + docs) in one tap. Hidden until a
+          second drop exists. */}
+      {releaseChips.length > 1 && (
+        <a
+          className="new-release-cta"
+          href={`/gallery?release=${latestRel}`}
+          title={`See all ${relCounts[latestRel]} records from the newest war.gov drop`}
+        >
+          <span className="nr-new">NEW:</span>&nbsp;RELEASE&nbsp;{pad2(latestRel)}
+        </a>
+      )}
 
       {/* slim left-docked pin browser */}
       <PinRail

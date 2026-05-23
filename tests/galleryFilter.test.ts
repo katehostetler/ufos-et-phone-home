@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { galleryFilterChips, HASH_FOR_TYPE, TYPE_FOR_HASH } from "@/lib/galleryFilter";
+import {
+  galleryFilterChips,
+  resolveInitialRelease,
+  HASH_FOR_TYPE,
+  TYPE_FOR_HASH,
+} from "@/lib/galleryFilter";
 
 describe("galleryFilterChips", () => {
   it("inline mode: ALL + only the types present, ALL active, counts add up", () => {
@@ -36,5 +41,26 @@ describe("galleryFilterChips", () => {
     for (const t of ["vid", "img", "pdf"] as const) {
       expect(TYPE_FOR_HASH[HASH_FOR_TYPE[t]]).toBe(t);
     }
+  });
+});
+
+describe("resolveInitialRelease (?release= shortcut from the globe NEW RELEASE button)", () => {
+  const available = [1, 2];
+
+  it("returns the release ordinal when the param names one that exists", () => {
+    expect(resolveInitialRelease("2", available)).toBe(2);
+    expect(resolveInitialRelease("1", available)).toBe(1);
+  });
+
+  it("falls back to 'all' for a missing, empty, or non-numeric param", () => {
+    expect(resolveInitialRelease(null, available)).toBe("all");
+    expect(resolveInitialRelease("", available)).toBe("all");
+    expect(resolveInitialRelease("new", available)).toBe("all");
+  });
+
+  it("falls back to 'all' for a release ordinal that isn't on this page", () => {
+    // e.g. /photos?release=2 when this page has no release-2 photos
+    expect(resolveInitialRelease("3", available)).toBe("all");
+    expect(resolveInitialRelease("2", [1])).toBe("all");
   });
 });

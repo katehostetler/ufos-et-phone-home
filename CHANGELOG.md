@@ -224,3 +224,16 @@ All notable changes to the ufos-et-phone-home project will be documented in this
 
 ### Changed (less HUD chrome)
 - Removed the always-ticking real-time **UTC clock** from the HUD — the `DATA` (last-pulled) and `DECLASSIFIED · RELEASES 01–02` stamps carry what matters.
+
+### Fixed (mobile polish pass)
+- **The mobile record sheet was rendering unstyled.** When you tapped a pin (or a gallery card) on a phone, the report's title, its `VIDEO`/`NEW` tags, and the "↑ SWIPE UP FOR THE FULL REPORT" prompt all came up as oversized, cramped, hard-to-read monospace. They're back to their intended look — a clean two-line title, a tidy tag row, and a small swipe-up button. (The desktop modal's body text and buttons were quietly affected by the same thing and are restored too.)
+- **"ET PHONE HOME" no longer wraps onto a second line** on narrow phones — `UFOS / ET PHONE HOME` always stays on one line in the header.
+
+### Changed
+- The corner HUD stamp is now simply **`DECLASSIFIED`** (dropped the trailing `· RELEASES 01–02`) and sits tighter into the top-right corner — which also frees the room the title needs to stay on one line. The per-release detail still lives on the `/about` page.
+- **Rebuilt the globe's bottom bar as one straight row of bordered buttons** — `▦ BROWSE GALLERY` (green), `★ HALL OF FAME` (purple), `◆ LOCATION UNKNOWN` (amber). This replaces the old red/blue/purple per-type icon chips and pulls `HALL OF FAME` and `LOCATION UNKNOWN` out of their floating corners into one consistent row. Dropping the 4th chip from the top also lets the `VIDEO / PHOTO / DOCUMENT` filter row **centre** under the stamp instead of scrolling sideways on a phone, and `LOCATION UNKNOWN` (records with no pinnable location) now always reads in full (dropped the cramped "NO LOCATION" short form).
+- **Gallery filter: dropped the redundant `ALL RELEASES` chip** — it duplicated the type row's `ALL`. The release chips (`RELEASE 01` / `RELEASE 02`) now **toggle**: tap one to focus that drop, tap it again to go back to all releases.
+- **Gallery filter laid out in three rows** for clarity: `ALL` on its own line, then `VIDEO / PHOTO / DOCUMENT`, then the release chips.
+
+### Added
+- **`NEW: RELEASE 02` shortcut on mobile.** A centered green button just under the globe's filter row jumps straight to the gallery showing **all** of the newest war.gov drop — videos, photos and documents from the latest release — in one tap (the `02` tracks whatever the most recent release is). Desktop keeps its top-right `REL` filter and the gallery release chips.

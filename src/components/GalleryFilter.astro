@@ -51,32 +51,37 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
 ---
 
 <nav class="gallery-filter" data-mode={mode} aria-label="Filter records by file type">
-  {chips.map((chip) =>
-    mode === "nav" ? (
-      <a
-        href={chip.href}
-        class:list={["gf-chip", `gf-${chip.key}`, { active: chip.active }]}
-        aria-current={chip.active ? "page" : undefined}
-      >
-        {chip.key !== "all" && <span class="gf-swatch"></span>}
-        {chip.label} · {chip.count}
-      </a>
-    ) : (
-      <button
-        type="button"
-        class:list={["gf-chip", `gf-${chip.key}`, { active: chip.active }]}
-        data-filter={chip.key}
-        aria-pressed={chip.active ? "true" : "false"}
-      >
-        {chip.key !== "all" && <span class="gf-swatch"></span>}
-        {chip.label} · {chip.count}
-      </button>
-    ),
-  )}
+  {/* Laid out in three rows (full-width `gf-break` spacers force the wraps):
+        1) ALL   2) VIDEO / PHOTO / DOCUMENT   3) the release chips. */}
+  {chips.map((chip) => (
+    <Fragment>
+      {mode === "nav" ? (
+        <a
+          href={chip.href}
+          class:list={["gf-chip", `gf-${chip.key}`, { active: chip.active }]}
+          aria-current={chip.active ? "page" : undefined}
+        >
+          {chip.key !== "all" && <span class="gf-swatch"></span>}
+          {chip.label} · {chip.count}
+        </a>
+      ) : (
+        <button
+          type="button"
+          class:list={["gf-chip", `gf-${chip.key}`, { active: chip.active }]}
+          data-filter={chip.key}
+          aria-pressed={chip.active ? "true" : "false"}
+        >
+          {chip.key !== "all" && <span class="gf-swatch"></span>}
+          {chip.label} · {chip.count}
+        </button>
+      )}
+      {chip.key === "all" && <span class="gf-break" aria-hidden="true"></span>}
+    </Fragment>
+  ))}
 
   {releaseChips.length > 0 && (
     <>
-      <span class="gf-divider" aria-hidden="true"></span>
+      <span class="gf-break" aria-hidden="true"></span>
       {releaseChips.map((chip) => (
         <button
           type="button"
@@ -97,12 +102,12 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
   //   • type    — inline buttons (ALL/VIDEO/PHOTO/DOCUMENT), matched against the
   //               <article class="card vid|img|pdf"> class. (On the per-type nav
   //               pages the type chips are <a> links, not buttons — no JS here.)
-  //   • release — buttons (ALL RELEASES/RELEASE 01/02/…), matched against the
+  //   • release — buttons (RELEASE 01/02/…; no "ALL"), matched against the
   //               card's data-release. Only rendered when >1 release exists.
   // A card is shown only when it matches BOTH active keys. The type choice is
   // mirrored in the URL hash (#video / #photo / #document) so it's shareable /
   // survives back-nav. No-ops on pages that render neither set of buttons.
-  import { HASH_FOR_TYPE, TYPE_FOR_HASH, type FilterKey } from "@/lib/galleryFilter";
+  import { HASH_FOR_TYPE, TYPE_FOR_HASH, resolveInitialRelease, type FilterKey } from "@/lib/galleryFilter";
 
   const bar = document.querySelector<HTMLElement>(".gallery-filter");
   if (bar) {
@@ -142,13 +147,21 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
     );
     releaseChips.forEach((chip) =>
       chip.addEventListener("click", () => {
-        activeRelease = chip.dataset.releaseFilter ?? "all";
+        // No "ALL RELEASES" chip — clicking the already-active release toggles
+        // back to showing all releases.
+        const val = chip.dataset.releaseFilter ?? "all";
+        activeRelease = activeRelease === val ? "all" : val;
         apply(false);
       }),
     );
 
     const fromHash = TYPE_FOR_HASH[location.hash.replace(/^#/, "")];
     if (fromHash) activeType = fromHash;
+    // The homepage "NEW RELEASE" shortcut links here as /gallery?release=N — start
+    // filtered to that release if it exists on this page.
+    const available = [...releaseChips].map((c) => Number(c.dataset.releaseFilter));
+    const relParam = new URLSearchParams(location.search).get("release");
+    activeRelease = String(resolveInitialRelease(relParam, available));
     if (typeChips.length || releaseChips.length) apply(false);
   }
 </script>
@@ -160,6 +173,14 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
     flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 24px;
+  }
+  /* Full-width, zero-height spacer that forces a flex-wrap line break — used to
+     split the filter into three rows: ALL / type chips / release chips. */
+  .gf-break {
+    flex-basis: 100%;
+    width: 100%;
+    height: 0;
+    margin: 0;
   }
   .gf-chip {
     display: inline-flex;
@@ -197,13 +218,7 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
   .gf-chip.active.gf-img { color: var(--color-img); border-color: rgba(90, 215, 255, 0.55); background: rgba(90, 215, 255, 0.1); }
   .gf-chip.active.gf-pdf { color: var(--color-pdf); border-color: rgba(181, 108, 255, 0.55); background: rgba(181, 108, 255, 0.1); }
 
-  /* second axis: release chips, after a thin divider */
-  .gf-divider {
-    width: 1px;
-    align-self: stretch;
-    margin: 2px 4px;
-    background: rgba(255, 255, 255, 0.14);
-  }
+  /* second axis: release chips, on their own row (the gf-break above them) */
   .gf-rel.active { color: var(--color-hud); border-color: rgba(106, 255, 200, 0.55); background: rgba(106, 255, 200, 0.1); }
   .gf-new-tag {
     margin-left: 6px;
@@ -221,7 +236,6 @@ const releaseChips = releaseFilterChips(releaseCounts(records ?? recs));
     .gallery-filter { gap: 6px; margin-bottom: 18px; }
     .gf-chip { font-size: 9px; padding: 4px 9px; letter-spacing: 0.08em; gap: 5px; }
     .gf-swatch { width: 5px; height: 5px; }
-    .gf-divider { margin: 2px; }
     .gf-new-tag { font-size: 7px; margin-left: 4px; }
   }
 </style>
