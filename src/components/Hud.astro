@@ -1,11 +1,7 @@
 ---
 // (no props — record count lives in the Ticker on the right side of the globe)
-import records from "@/data/records.json";
-import { releaseStampLabel, formatPulledAt } from "@/lib/releases";
+import { formatPulledAt } from "@/lib/releases";
 import meta from "@/data/meta.json";
-// "RELEASE_01" while a single drop is loaded; "RELEASES 01–02" once the second
-// drop is built in — derived from the data so it never goes stale.
-const stamp = releaseStampLabel(records as { release: number }[]);
 ---
 
 <header class="top">
@@ -15,7 +11,7 @@ const stamp = releaseStampLabel(records as { release: number }[]);
   </a>
   <div class="hud-right">
     <span class="data-stamp" title="When the war.gov data was last pulled">DATA · {formatPulledAt(meta.dataPulledAt)}</span>
-    <span class="stamp">DECLASSIFIED · {stamp}</span>
+    <span class="stamp">DECLASSIFIED</span>
   </div>
 </header>
 
@@ -39,10 +35,11 @@ const stamp = releaseStampLabel(records as { release: number }[]);
     align-items: baseline;
     gap: 10px;
     text-decoration: none;
+    white-space: nowrap;
   }
-  /* "UFOS" and "/ ET PHONE HOME" are the same size — UFOS glows HUD green,
-     ET PHONE HOME glows purple. (Keep their font-size + letter-spacing in lock-
-     step in the media queries below so they always match.) */
+  /* "UFOS" glows HUD green; "/ ET PHONE HOME" glows purple and is sized up a
+     step larger as the emphasised half of the wordmark. They share font-family,
+     weight and letter-spacing; only the font-size differs (see media queries). */
   .logo,
   .logo-sub {
     font-family: var(--font-display);
@@ -50,6 +47,7 @@ const stamp = releaseStampLabel(records as { release: number }[]);
     font-size: 18px;
     letter-spacing: .24em;
   }
+  .logo-sub { font-size: 25px; }
   .logo {
     color: #b8ffe0;
     text-shadow:
@@ -104,11 +102,11 @@ const stamp = releaseStampLabel(records as { release: number }[]);
   .stamp {
     font-size: 9px;
     letter-spacing: .2em;
-    color: var(--color-vid);
-    border: 1px solid rgba(255,59,59,.55);
+    color: #ffffff;
+    border: 1px solid rgba(255,255,255,.45);
     padding: 4px 10px;
     border-radius: 2px;
-    background: rgba(255,59,59,.06);
+    background: rgba(255,255,255,.05);
     text-transform: uppercase;
     font-weight: 700;
   }
@@ -143,6 +141,7 @@ const stamp = releaseStampLabel(records as { release: number }[]);
     .brand { gap: 5px; flex-shrink: 1; min-width: 0; }
     .logo,
     .logo-sub { font-size: 12.5px; letter-spacing: .14em; }
+    .logo-sub { font-size: 15px; }
     .nav-label { display: none; }
     .hud-right { gap: 8px; }
     .stamp {
@@ -169,6 +168,7 @@ const stamp = releaseStampLabel(records as { release: number }[]);
   @media (max-width: 400px) {
     .logo,
     .logo-sub { font-size: 12px; letter-spacing: .08em; }
+    .logo-sub { font-size: 14px; letter-spacing: .04em; }
     .brand { gap: 4px; }
     .stamp { font-size: 6.5px; padding: 2px 4px; }
     .hud-right { gap: 6px; }

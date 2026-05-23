@@ -224,3 +224,33 @@ All notable changes to the ufos-et-phone-home project will be documented in this
 
 ### Changed (less HUD chrome)
 - Removed the always-ticking real-time **UTC clock** from the HUD — the `DATA` (last-pulled) and `DECLASSIFIED · RELEASES 01–02` stamps carry what matters.
+
+## 2026-05-23
+
+### Fixed
+- **Mobile record sheet rendered with broken fonts/spacing.** A missing closing `}` on the `.new-chip` rule in `RecordModal.tsx`'s `<style>` block meant every rule after it — including the entire mobile bottom-sheet `@media` block — got swallowed as CSS-nested children of `.new-chip` and never applied. Tapping a pin/entry on mobile fell back to default browser type and layout. Closing the brace restores the sheet's (and the desktop modal's blurb/actions/nav) styling.
+
+### Changed
+- **HUD top-right stamp** now reads just `DECLASSIFIED` (dropped the `· RELEASES 01–02` suffix) and is rendered in **white** (was the red "classified" treatment); its box border/background were neutralised to match. Removed the now-unused release-stamp wiring from `Hud.astro`.
+- **`UFOS / ET PHONE HOME` brand stays on one line** — added `white-space: nowrap` so the title no longer wraps to a second line on narrow phones.
+
+### Added
+- **`NEW: RELEASE 02` shortcut** on the globe homepage — a prominent, pulsing CTA (top-left) that filters the globe straight to the newest war.gov drop (dims the older release's pins, mirroring the existing REL filter). It stays visible on mobile, where the terse top-right REL filter is hidden, and its label tracks the latest release ordinal automatically. Wired in `GlobeApp.tsx` to the existing `releaseFilter` state; toggling it off restores ALL.
+
+### Changed (gallery filter + globe dock)
+- **Dropped the redundant `ALL RELEASES` chip** from the gallery pages' release filter (`releaseFilterChips`). It just duplicated the type filter's `ALL`; the release chips are now toggles — clicking the active release clears back to all releases.
+- **Gallery filter now lays out on three rows** — `ALL` on its own, the file types (VIDEO / PHOTO / DOCUMENT) on the second, and the releases (RELEASE 01 / 02) on the third — instead of one wrapping row. Replaced the inline `·` divider with the row break.
+- **Reworked the globe homepage's bottom dock.** It now reads `BROWSE GALLERY · NO LOCATION · HALL OF FAME`. The `NO LOCATION` chip moved here from the top filterbar (which now holds only the VIDEO / PHOTO / DOCUMENT pin-browser chips), the Hall of Fame chip moved into the dock (was floating bottom-left), and the duplicate video/photo/document icon buttons were removed from the dock (the top filterbar already browses those by type).
+- **Globe-view buttons are easier to read** over the bright globe: darker, more opaque backing on the filterbar + dock, a drop-shadow and a touch more weight on the chip/label text, and larger mobile font sizes.
+
+### Fixed / Changed (globe release filter + layout)
+- **The globe release filter now actually filters** (hides) the other drop's pins and rings instead of dimming them to ~15% opacity, which was too subtle to read as a change (the `NEW: RELEASE 02` shortcut appeared to "do nothing"). Picking a release — via the shortcut or the REL buttons — now visibly narrows the map to that drop; clearing it brings every pin back. Driven by filtering the globe's `pointsData` / `customLayerData` / `ringsData`, the most reliable re-render path.
+- **`BROWSE GALLERY` is now a boxed chip** in the globe dock, matching the `NO LOCATION` and `HALL OF FAME` chips beside it (was a borderless text link).
+- **Centered the globe's top controls**: the VIDEO / PHOTO / DOCUMENT filterbar is centered at the top on mobile (it already was on desktop), and the `NEW: RELEASE 02` shortcut is centered directly below it (was top-left).
+- **Dropped the redundant count line on `/gallery`** ("All 222 records · 86 videos · …") — it just repeated the numbers and file types already shown in the filter chips right below it. The other gallery pages keep their (descriptive) subtitles.
+- **Made the gallery filter chips easier to read**: larger text (esp. on mobile), bolder weight, brighter labels, and clearly visible **type-coloured outlines** (each chip's border now matches its swatch colour) instead of the near-invisible faint-white border.
+- **Bumped the font on the globe-page buttons** too — the top filterbar chips, the bottom dock chips, the `NEW: RELEASE` shortcut, and the REL filter buttons are all larger (and the REL buttons get a brighter outline) so they're legible over the globe.
+- **Added space above the "NEW: RELEASE NN" shortcut** so it sits a little lower, with more breathing room below the top filterbar (nudged its `top` offset at all breakpoints).
+- **Enlarged "ET PHONE HOME" in the HUD wordmark.** The purple "/ ET PHONE HOME" half is now sized a step larger than the green "UFOS" (they previously matched) as the emphasised part of the title; scaled down proportionally at the mobile breakpoints so the full wordmark still fits.
+- **Raised the dock arch a bit** — taller dock + more bottom padding so the chips float higher off the screen edge.
+- **The bottom dock is now a coverflow "arch."** The three nav chips (Browse Gallery / No Location / Hall of Fame) fan along an arch; the chip nearest the centre lifts up, brightens and scales while the side chips sit lower, dimmer and tilt outward. Swipe/scroll to re-centre on another chip (snap-to-centre). The bar is a soft upward gradient so the raised chip reads as floating over the globe. Driven by a small scroll-position handler in `index.astro` (respects `prefers-reduced-motion`).

@@ -161,11 +161,6 @@ body::after {
   .chip.noloc .noloc-short { display: inline; }
 }
 
-/* Icon-only dock chip (vid/img/pdf) — just the coloured glyph in its coloured
-   box; no swatch dot. The glyph inherits the chip's media-type colour. */
-.chip-icon { padding: 4px 13px; gap: 0; }
-.chip-icon .chip-glyph { font-size: 21px; line-height: 1; letter-spacing: 0; }
-
 /* Pin tooltip used by globe.gl. The wrapper div globe.gl (kapsule) injects
    has class `float-tooltip-kap` and lives inside `.scene-container`. Both
    need explicit z-index + visible overflow so hover labels never get occluded
@@ -287,12 +282,8 @@ body::after {
 /* HALL OF FAME — chip, overlay, card rail                       */
 /* ============================================================ */
 
-/* Chip pinned bottom-left, above the 56px dock — purple, matching "ET PHONE HOME" */
+/* Lives in the bottom dock — purple, matching "ET PHONE HOME" */
 .hof-chip {
-  position: fixed;
-  left: 12px;
-  bottom: 64px;
-  z-index: 7;
   color: var(--color-hof);
   border-color: rgba(199,148,255,.55);
   background: rgba(168,99,255,.1);
@@ -763,15 +754,15 @@ body::after {
 }
 .rel-btn {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: .12em;
-  padding: 5px 9px;
+  padding: 6px 11px;
   border-radius: 2px;
   cursor: pointer;
-  color: rgba(106,255,200,.72);
+  color: rgba(106,255,200,.85);
   background: rgba(8,12,20,.6);
   backdrop-filter: blur(4px);
-  border: 1px solid rgba(106,255,200,.28);
+  border: 1px solid rgba(106,255,200,.45);
   transition: color .15s, background .15s, border-color .15s;
 }
 .rel-btn:hover { border-color: var(--color-hud); color: var(--color-hud); }
@@ -783,11 +774,84 @@ body::after {
 }
 @media (max-width: 1024px) {
   .release-filter { right: 16px; top: 128px; }
-  .rel-btn { font-size: 8px; padding: 4px 7px; }
+  .rel-btn { font-size: 10px; padding: 5px 9px; }
 }
 @media (max-width: 767px) {
   /* the ticker is hidden on mobile; the gallery pages carry the release filter there */
   .release-filter { display: none; }
+}
+
+/* "NEW: RELEASE NN" shortcut — prominent CTA, top-left, that filters the globe
+   to the newest drop. Stays visible on mobile (where the REL filter is hidden).
+   Inactive: glowing outline (discoverable, gently pulsing). Active: solid fill. */
+.new-release-shortcut {
+  position: fixed;
+  top: 126px;            /* centered, with breathing room below the top filterbar */
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border-radius: 2px;
+  cursor: pointer;
+  color: var(--color-hud);
+  background: rgba(8,12,20,.6);
+  border: 1px solid rgba(106,255,200,.6);
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+  transition: color .15s, background .15s, border-color .15s, box-shadow .15s;
+  animation: nrs-pulse 2.4s ease-in-out 5 forwards;
+}
+.new-release-shortcut .nrs-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--color-hud);
+  box-shadow: 0 0 8px var(--color-hud);
+  flex-shrink: 0;
+}
+.new-release-shortcut:hover,
+.new-release-shortcut:focus-visible {
+  background: rgba(106,255,200,.14);
+  border-color: var(--color-hud);
+  box-shadow: 0 0 18px rgba(106,255,200,.5);
+  animation: none;
+}
+.new-release-shortcut.active {
+  color: var(--color-bg);
+  background: var(--color-hud);
+  border-color: var(--color-hud);
+  animation: none;
+}
+.new-release-shortcut.active .nrs-dot {
+  background: var(--color-bg);
+  box-shadow: none;
+}
+@keyframes nrs-pulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(106,255,200,0); }
+  50%      { box-shadow: 0 0 18px rgba(106,255,200,.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-release-shortcut { animation: none; }
+}
+@media (max-width: 1024px) {
+  .new-release-shortcut { top: 176px; font-size: 11px; padding: 7px 12px; }
+}
+@media (max-width: 767px) {
+  /* centered, with breathing room below the filterbar (under the 48px header) */
+  .new-release-shortcut {
+    top: 112px;
+    font-size: 11px;
+    letter-spacing: .1em;
+    padding: 7px 12px;
+    gap: 6px;
+  }
 }
 .pin-rail-empty {
   padding: 24px 14px;
@@ -992,8 +1056,6 @@ body::after {
 
   /* Hall of Fame — mobile layout */
   .hof-chip {
-    bottom: 60px;
-    left: 8px;
     font-size: 9px;
   }
   .hof-inner {

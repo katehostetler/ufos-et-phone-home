@@ -74,9 +74,10 @@ export interface ReleaseChip {
  * Build the release-filter chips from a per-release count map (counts within
  * THIS page's record set, e.g. videos-per-release on /videos).
  *
- * Returns an EMPTY array when only a single release is present — so the control
- * stays invisible until there's actually a second drop (no dead "RELEASE 01"
- * chip on a single-release archive).
+ * One chip per release — no "ALL RELEASES" chip, since it just duplicates the
+ * type filter's "ALL"; clicking an already-active release chip toggles back to
+ * showing all releases. Returns an EMPTY array when only a single release is
+ * present, so the control stays invisible until there's actually a second drop.
  */
 export function releaseFilterChips(counts: Record<number, number>): ReleaseChip[] {
   const releases = Object.keys(counts)
@@ -84,15 +85,11 @@ export function releaseFilterChips(counts: Record<number, number>): ReleaseChip[
     .sort((a, b) => a - b);
   if (releases.length <= 1) return [];
   const latest = releases[releases.length - 1];
-  const total = releases.reduce((s, n) => s + counts[n], 0);
-  return [
-    { key: "all", label: "ALL RELEASES", count: total, active: true, isLatest: false },
-    ...releases.map((n) => ({
-      key: n,
-      label: `RELEASE ${pad2(n)}`,
-      count: counts[n],
-      active: false,
-      isLatest: n === latest,
-    })),
-  ];
+  return releases.map((n) => ({
+    key: n,
+    label: `RELEASE ${pad2(n)}`,
+    count: counts[n],
+    active: false,
+    isLatest: n === latest,
+  }));
 }
