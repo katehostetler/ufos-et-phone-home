@@ -786,7 +786,7 @@ body::after {
    Inactive: glowing outline (discoverable, gently pulsing). Active: solid fill. */
 .new-release-shortcut {
   position: fixed;
-  top: 110px;            /* centered, just below the top filterbar */
+  top: 126px;            /* centered, with breathing room below the top filterbar */
   left: 50%;
   transform: translateX(-50%);
   z-index: 7;
@@ -841,12 +841,12 @@ body::after {
   .new-release-shortcut { animation: none; }
 }
 @media (max-width: 1024px) {
-  .new-release-shortcut { top: 160px; font-size: 11px; padding: 7px 12px; }
+  .new-release-shortcut { top: 176px; font-size: 11px; padding: 7px 12px; }
 }
 @media (max-width: 767px) {
-  /* centered, just below the filterbar (which sits under the 48px header) */
+  /* centered, with breathing room below the filterbar (under the 48px header) */
   .new-release-shortcut {
-    top: 98px;
+    top: 112px;
     font-size: 11px;
     letter-spacing: .1em;
     padding: 7px 12px;
