@@ -239,4 +239,6 @@ All notable changes to the ufos-et-phone-home project will be documented in this
 
 ### Changed (gallery filter + globe dock)
 - **Dropped the redundant `ALL RELEASES` chip** from the gallery pages' release filter (`releaseFilterChips`). It just duplicated the type filter's `ALL`; the release chips are now toggles — clicking the active release clears back to all releases.
+- **Gallery filter now lays out on three rows** — `ALL` on its own, the file types (VIDEO / PHOTO / DOCUMENT) on the second, and the releases (RELEASE 01 / 02) on the third — instead of one wrapping row. Replaced the inline `·` divider with the row break.
 - **Reworked the globe homepage's bottom dock.** It now reads `BROWSE GALLERY · NO LOCATION · HALL OF FAME`. The `NO LOCATION` chip moved here from the top filterbar (which now holds only the VIDEO / PHOTO / DOCUMENT pin-browser chips), the Hall of Fame chip moved into the dock (was floating bottom-left), and the duplicate video/photo/document icon buttons were removed from the dock (the top filterbar already browses those by type).
+- **Globe-view buttons are easier to read** over the bright globe: darker, more opaque backing on the filterbar + dock, a drop-shadow and a touch more weight on the chip/label text, and larger mobile font sizes.

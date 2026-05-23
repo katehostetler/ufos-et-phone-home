@@ -90,11 +90,19 @@ const featured = resolveFeatured(featuredRaw as any, all);
     align-items: center;
     gap: 8px;
     z-index: 6;
-    background: rgba(0,0,0,.45);
-    backdrop-filter: blur(6px);
+    background: rgba(4,6,11,.72);
+    backdrop-filter: blur(8px);
     padding: 6px 10px;
     border: 1px solid var(--color-line);
     border-radius: 2px;
+  }
+  /* Buttons float over a bright, busy globe — give their text a solid dark
+     backing + shadow + a touch more weight so the labels stay legible. */
+  :global(.filterbar) :global(.chip),
+  .dock :global(.chip),
+  .dock .dock-label {
+    font-weight: 600;
+    text-shadow: 0 1px 3px rgba(0,0,0,.92), 0 0 2px rgba(0,0,0,.85);
   }
 
   :global(.globe-stage) {
@@ -118,7 +126,7 @@ const featured = resolveFeatured(featuredRaw as any, all);
     align-items: center;
     justify-content: center;
     gap: 10px;
-    background: rgba(0,0,0,.5);
+    background: rgba(4,6,11,.72);
     border-top: 1px solid var(--color-line);
     backdrop-filter: blur(8px);
     z-index: 7;
@@ -217,10 +225,10 @@ const featured = resolveFeatured(featuredRaw as any, all);
     :global(.filterbar)::-webkit-scrollbar { display: none; }
     :global(.filterbar) .chip {
       flex: 0 0 auto;
-      padding: 4px 6px;
-      font-size: 8px;
-      letter-spacing: .03em;
-      gap: 4px;
+      padding: 5px 8px;
+      font-size: 9.5px;
+      letter-spacing: .05em;
+      gap: 5px;
     }
     :global(.filterbar) .chip .swatch { width: 5px; height: 5px; }
     /* Dock — sized so the LOCATION UNKNOWN chip fits without horizontal scroll */
@@ -238,11 +246,11 @@ const featured = resolveFeatured(featuredRaw as any, all);
     .dock::-webkit-scrollbar { display: none; }
     .dock .chip {
       flex: 0 0 auto;
-      padding: 6px 8px;
-      font-size: 8.5px;
+      padding: 6px 9px;
+      font-size: 9.5px;
       letter-spacing: .08em;
     }
-    .dock-label { font-size: 8px; letter-spacing: .1em; padding-right: 8px; margin-right: 0; gap: 6px; }
+    .dock-label { font-size: 9px; letter-spacing: .1em; padding-right: 8px; margin-right: 0; gap: 6px; }
     .dock-label .dl-icon { font-size: 17px; }
 
     .banner-instr {
