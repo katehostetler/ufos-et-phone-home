@@ -100,6 +100,7 @@ const featured = resolveFeatured(featuredRaw as any, all);
      backing + shadow + a touch more weight so the labels stay legible. */
   :global(.filterbar) :global(.chip),
   .dock :global(.chip) {
+    font-size: 12px;
     font-weight: 600;
     text-shadow: 0 1px 3px rgba(0,0,0,.92), 0 0 2px rgba(0,0,0,.85);
   }
@@ -220,12 +221,12 @@ const featured = resolveFeatured(featuredRaw as any, all);
     :global(.filterbar)::-webkit-scrollbar { display: none; }
     :global(.filterbar) .chip {
       flex: 0 0 auto;
-      padding: 5px 8px;
-      font-size: 9.5px;
-      letter-spacing: .05em;
-      gap: 5px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      letter-spacing: .04em;
+      gap: 6px;
     }
-    :global(.filterbar) .chip .swatch { width: 5px; height: 5px; }
+    :global(.filterbar) .chip .swatch { width: 6px; height: 6px; }
     /* Dock — sized so the LOCATION UNKNOWN chip fits without horizontal scroll */
     .dock {
       height: 52px;
@@ -241,11 +242,11 @@ const featured = resolveFeatured(featuredRaw as any, all);
     .dock::-webkit-scrollbar { display: none; }
     .dock .chip {
       flex: 0 0 auto;
-      padding: 6px 9px;
-      font-size: 9.5px;
-      letter-spacing: .08em;
+      padding: 6px 10px;
+      font-size: 11px;
+      letter-spacing: .06em;
     }
-    .dock-gallery .dl-icon { font-size: 16px; }
+    .dock-gallery .dl-icon { font-size: 18px; }
 
     .banner-instr {
       bottom: 64px;

@@ -754,15 +754,15 @@ body::after {
 }
 .rel-btn {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: .12em;
-  padding: 5px 9px;
+  padding: 6px 11px;
   border-radius: 2px;
   cursor: pointer;
-  color: rgba(106,255,200,.72);
+  color: rgba(106,255,200,.85);
   background: rgba(8,12,20,.6);
   backdrop-filter: blur(4px);
-  border: 1px solid rgba(106,255,200,.28);
+  border: 1px solid rgba(106,255,200,.45);
   transition: color .15s, background .15s, border-color .15s;
 }
 .rel-btn:hover { border-color: var(--color-hud); color: var(--color-hud); }
@@ -774,7 +774,7 @@ body::after {
 }
 @media (max-width: 1024px) {
   .release-filter { right: 16px; top: 128px; }
-  .rel-btn { font-size: 8px; padding: 4px 7px; }
+  .rel-btn { font-size: 10px; padding: 5px 9px; }
 }
 @media (max-width: 767px) {
   /* the ticker is hidden on mobile; the gallery pages carry the release filter there */
@@ -794,11 +794,11 @@ body::after {
   align-items: center;
   gap: 7px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: .18em;
+  letter-spacing: .16em;
   text-transform: uppercase;
-  padding: 7px 13px;
+  padding: 8px 14px;
   border-radius: 2px;
   cursor: pointer;
   color: var(--color-hud);
@@ -841,16 +841,16 @@ body::after {
   .new-release-shortcut { animation: none; }
 }
 @media (max-width: 1024px) {
-  .new-release-shortcut { top: 160px; font-size: 9px; padding: 6px 11px; }
+  .new-release-shortcut { top: 160px; font-size: 11px; padding: 7px 12px; }
 }
 @media (max-width: 767px) {
   /* centered, just below the filterbar (which sits under the 48px header) */
   .new-release-shortcut {
     top: 112px;
-    font-size: 8.5px;
-    letter-spacing: .12em;
-    padding: 6px 10px;
-    gap: 5px;
+    font-size: 11px;
+    letter-spacing: .1em;
+    padding: 7px 12px;
+    gap: 6px;
   }
 }
 .pin-rail-empty {
